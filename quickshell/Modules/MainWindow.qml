@@ -343,8 +343,8 @@ FloatingWindow {
         showHidden: window.showHidden
         previewOpen: window.previewOpen
         showActiveOutline: window.splitView
-        paneBackgroundColor: "transparent"
-        paneCornerRadius: 0
+        paneBackgroundColor: Theme.macTahoeActive ? "transparent" : Theme.foregroundColor(Theme.cardSurface, true)
+        paneCornerRadius: Theme.macTahoeActive ? 0 : FilesMetrics.paneRadius
         cutSet: window.cutSet
         onActivateRequested: entry => window.openFlow.activate(entry)
         onOpenRequested: entries => window.openFlow.openEntries(entries)
@@ -471,21 +471,21 @@ FloatingWindow {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottomMargin: 0
-            anchors.leftMargin: sidebarHost.dockedWidth
-            anchors.rightMargin: 0
-            color: Theme.foregroundColor(Theme.cardSurface, true)
+            anchors.bottomMargin: Theme.macTahoeActive ? 0 : FilesMetrics.contentMarginV
+            anchors.leftMargin: Theme.macTahoeActive ? sidebarHost.dockedWidth : Math.max(FilesMetrics.contentMarginH, sidebarHost.dockedWidth)
+            anchors.rightMargin: Theme.macTahoeActive ? 0 : FilesMetrics.contentMarginH
+            color: Theme.macTahoeActive ? Theme.foregroundColor(Theme.cardSurface, true) : "transparent"
             enabled: !window.preview.open
 
             TabRow {
                 id: tabRow
 
                 anchors.top: parent.top
-                anchors.topMargin: visible ? FilesMetrics.contentMarginV : 0
+                anchors.topMargin: (Theme.macTahoeActive && visible) ? FilesMetrics.contentMarginV : 0
                 anchors.left: parent.left
-                anchors.leftMargin: FilesMetrics.contentMarginH
+                anchors.leftMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
                 anchors.right: parent.right
-                anchors.rightMargin: FilesMetrics.contentMarginH
+                anchors.rightMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
                 visible: window.tabManager.tabs.length > 1
                 height: visible ? implicitHeight : 0
                 tabs: window.tabManager.tabs.map(state => window.tabManager.tabLabel(state))
@@ -503,11 +503,11 @@ FloatingWindow {
                 id: topbar
 
                 anchors.top: tabRow.bottom
-                anchors.topMargin: tabRow.visible ? FilesMetrics.contentSpacing : FilesMetrics.contentMarginV
+                anchors.topMargin: tabRow.visible ? FilesMetrics.contentSpacing : (Theme.macTahoeActive ? FilesMetrics.contentMarginV : 0)
                 anchors.left: parent.left
-                anchors.leftMargin: FilesMetrics.contentMarginH
+                anchors.leftMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
                 anchors.right: parent.right
-                anchors.rightMargin: FilesMetrics.contentMarginH
+                anchors.rightMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
                 splitView: window.splitView
                 backEnabled: window.activePane.canGoBack
                 forwardEnabled: window.activePane.canGoForward
@@ -573,7 +573,7 @@ FloatingWindow {
                 id: panesRow
 
                 anchors.top: topbar.bottom
-                anchors.topMargin: FilesMetrics.contentSpacing / 2
+                anchors.topMargin: Theme.macTahoeActive ? FilesMetrics.contentSpacing / 2 : FilesMetrics.contentSpacing
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right

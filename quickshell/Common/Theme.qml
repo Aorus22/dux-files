@@ -48,6 +48,8 @@ Singleton {
     property bool useLegacyDmsCache: false
     readonly property string dmsColorsPath: xdgCacheDir + (useLegacyDmsCache ? "/DankMaterialShell" : "/dms") + "/dms-colors.json"
     readonly property string dmsTypographyPath: xdgCacheDir + "/dms/dms-typography.json"
+    readonly property string dmsSettingsPath: (Quickshell.env("XDG_CONFIG_HOME") || (Paths.strip(Paths.home) + "/.config")) + "/dms/settings.json"
+    property bool macTahoeActive: false
 
     property var matugenColors: ({})
     property bool colorsLoaded: false
@@ -720,6 +722,29 @@ Singleton {
             }
             root.colorsLoaded = false;
         }
+    }
+
+    FileView {
+        id: dmsSettingsView
+        path: root.dmsSettingsPath
+        blockLoading: false
+        watchChanges: true
+        printErrors: false
+
+        onLoaded: {
+            try {
+                const text = dmsSettingsView.text();
+                if (!text)
+                    return;
+                const data = JSON.parse(text);
+                root.macTahoeActive = Boolean(data.macTahoeUiEnabled) && !Boolean(data.paperModeEnabled);
+            } catch (e) {
+                root.macTahoeActive = false;
+            }
+        }
+
+        onFileChanged: dmsSettingsView.reload()
+        onLoadFailed: root.macTahoeActive = false
     }
 
     FileView {
