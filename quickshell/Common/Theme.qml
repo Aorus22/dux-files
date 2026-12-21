@@ -48,7 +48,11 @@ Singleton {
     property bool useLegacyDmsCache: false
     readonly property string dmsColorsPath: xdgCacheDir + (useLegacyDmsCache ? "/DankMaterialShell" : "/dms") + "/dms-colors.json"
     readonly property string dmsTypographyPath: xdgCacheDir + "/dms/dms-typography.json"
-    readonly property string dmsSettingsPath: (Quickshell.env("XDG_CONFIG_HOME") || (Paths.strip(Paths.home) + "/.config")) + "/dms/settings.json"
+    readonly property string dmsSettingsPath: {
+        const xdg = Quickshell.env("XDG_CONFIG_HOME");
+        const base = (xdg && xdg !== "") ? xdg : (Quickshell.env("HOME") + "/.config");
+        return base + "/dms/settings.json";
+    }
     property bool macTahoeActive: false
 
     property var matugenColors: ({})
