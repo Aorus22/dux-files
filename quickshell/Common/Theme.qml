@@ -724,27 +724,36 @@ Singleton {
         }
     }
 
+    function applyDmsSettings(text) {
+        if (!text)
+            return;
+        try {
+            const data = JSON.parse(text);
+            root.macTahoeActive = Boolean(data.macTahoeUiEnabled) && !Boolean(data.paperModeEnabled);
+        } catch (e) {
+            root.macTahoeActive = false;
+        }
+    }
+
     FileView {
         id: dmsSettingsView
         path: root.dmsSettingsPath
-        blockLoading: false
+        blockLoading: true
         watchChanges: true
         printErrors: false
 
-        onLoaded: {
-            try {
-                const text = dmsSettingsView.text();
-                if (!text)
-                    return;
-                const data = JSON.parse(text);
-                root.macTahoeActive = Boolean(data.macTahoeUiEnabled) && !Boolean(data.paperModeEnabled);
-            } catch (e) {
-                root.macTahoeActive = false;
-            }
-        }
-
+        onLoaded: root.applyDmsSettings(dmsSettingsView.text())
         onFileChanged: dmsSettingsView.reload()
         onLoadFailed: root.macTahoeActive = false
+        Component.onCompleted: root.applyDmsSettings(dmsSettingsView.text())
+    }
+
+    // Re-read periodically because DMS updates settings.json via atomic rename, which can drop inode watches.
+    Timer {
+        interval: 1500
+        repeat: true
+        running: true
+        onTriggered: dmsSettingsView.reload()
     }
 
     FileView {
