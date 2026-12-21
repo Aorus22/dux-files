@@ -11,6 +11,8 @@ FocusScope {
 
     property bool active: true
     property bool showActiveOutline: false
+    property color paneBackgroundColor: Theme.foregroundColor(Theme.cardSurface, true)
+    property real paneCornerRadius: FilesMetrics.paneRadius
     property bool showHidden: false
     property string sortKey: SessionData.lastUsed("sortKey", SettingsData.defaultSort)
     property bool sortDescending: SessionData.lastUsed("sortDescending", SettingsData.defaultSortDescending)
@@ -539,8 +541,8 @@ FocusScope {
                 return I18n.tr("No results", "search results header when nothing matched");
             return I18n.tr("This folder is empty", "empty directory placeholder");
         }
-        paneColor: Theme.foregroundColor(Theme.cardSurface, true)
-        paneRadius: FilesMetrics.paneRadius
+        paneColor: pane.paneBackgroundColor
+        paneRadius: pane.paneCornerRadius
         paneMargin: FilesMetrics.paneBodyMargin
         paneBorderWidth: pane.showActiveOutline && pane.active ? Theme.outlineWidthFocused : 0
         paneBorderColor: Theme.primary

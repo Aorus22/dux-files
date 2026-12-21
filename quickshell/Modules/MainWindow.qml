@@ -343,6 +343,8 @@ FloatingWindow {
         showHidden: window.showHidden
         previewOpen: window.previewOpen
         showActiveOutline: window.splitView
+        paneBackgroundColor: "transparent"
+        paneCornerRadius: 0
         cutSet: window.cutSet
         onActivateRequested: entry => window.openFlow.activate(entry)
         onOpenRequested: entries => window.openFlow.openEntries(entries)
@@ -462,24 +464,28 @@ FloatingWindow {
             }
         }
 
-        Item {
+        Rectangle {
             id: content
 
             anchors.top: header.bottom
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottomMargin: FilesMetrics.contentMarginV
-            anchors.leftMargin: Math.max(FilesMetrics.contentMarginH, sidebarHost.dockedWidth)
-            anchors.rightMargin: FilesMetrics.contentMarginH
+            anchors.bottomMargin: 0
+            anchors.leftMargin: sidebarHost.dockedWidth
+            anchors.rightMargin: 0
+            color: Theme.foregroundColor(Theme.cardSurface, true)
             enabled: !window.preview.open
 
             TabRow {
                 id: tabRow
 
                 anchors.top: parent.top
+                anchors.topMargin: visible ? FilesMetrics.contentMarginV : 0
                 anchors.left: parent.left
+                anchors.leftMargin: FilesMetrics.contentMarginH
                 anchors.right: parent.right
+                anchors.rightMargin: FilesMetrics.contentMarginH
                 visible: window.tabManager.tabs.length > 1
                 height: visible ? implicitHeight : 0
                 tabs: window.tabManager.tabs.map(state => window.tabManager.tabLabel(state))
@@ -497,9 +503,11 @@ FloatingWindow {
                 id: topbar
 
                 anchors.top: tabRow.bottom
-                anchors.topMargin: tabRow.visible ? FilesMetrics.contentSpacing : 0
+                anchors.topMargin: tabRow.visible ? FilesMetrics.contentSpacing : FilesMetrics.contentMarginV
                 anchors.left: parent.left
+                anchors.leftMargin: FilesMetrics.contentMarginH
                 anchors.right: parent.right
+                anchors.rightMargin: FilesMetrics.contentMarginH
                 splitView: window.splitView
                 backEnabled: window.activePane.canGoBack
                 forwardEnabled: window.activePane.canGoForward
@@ -565,7 +573,7 @@ FloatingWindow {
                 id: panesRow
 
                 anchors.top: topbar.bottom
-                anchors.topMargin: FilesMetrics.contentSpacing
+                anchors.topMargin: FilesMetrics.contentSpacing / 2
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right

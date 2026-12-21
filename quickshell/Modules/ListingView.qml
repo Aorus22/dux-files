@@ -51,8 +51,8 @@ Rectangle {
         model.sortBy(key);
     }
 
-    radius: FilesMetrics.paneRadius
-    color: Theme.foregroundColor(Theme.cardSurface, true)
+    radius: host.paneCornerRadius ?? FilesMetrics.paneRadius
+    color: host.paneBackgroundColor ?? Theme.foregroundColor(Theme.cardSurface, true)
     border.width: host.showActiveOutline && host.active ? Theme.outlineWidthFocused : 0
     border.color: Theme.primary
 
