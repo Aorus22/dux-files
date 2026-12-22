@@ -49,10 +49,10 @@ Row {
         visible: status.showClipboard && status.clipboardCount > 0
         width: chip.implicitWidth + FileBrowserMetrics.pathPillPadding + Theme.spacingXXS
         height: FileBrowserMetrics.pathPillHeight
-        radius: FileBrowserMetrics.pathPillRadius
-        color: Theme.chipSurface
+        radius: Theme.tahoeActive ? height / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : FileBrowserMetrics.pathPillRadius)
+        color: Theme.materialActive ? Theme.chipSurface : Theme.styleControlColor
         border.width: Theme.outlineWidth
-        border.color: Theme.outlineVariant
+        border.color: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
         Accessible.role: Accessible.StaticText
         Accessible.name: status.clipboardText
 

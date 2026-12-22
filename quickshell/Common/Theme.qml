@@ -5,9 +5,11 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.DCommon.Common
+import qs.DCommon.Design
 import qs.Services
 import qs.DCommon.FileBrowser
 import "StockTheme.js" as StockTheme
+import "DesignStyle.js" as DesignStyle
 import "../DCommon/Common/Shape.js" as Shape
 import "../DCommon/Common/Surface.js" as Surface
 import "../DCommon/Common/Contrast.js" as Contrast
@@ -53,7 +55,91 @@ Singleton {
         const base = (xdg && xdg !== "") ? xdg : (Quickshell.env("HOME") + "/.config");
         return base + "/dms/settings.json";
     }
-    property bool macTahoeActive: false
+    property string designStyle: "material"
+    readonly property bool adwaitaActive: designStyle === "adwaita"
+    readonly property bool materialActive: designStyle === "material"
+    readonly property bool tahoeActive: designStyle === "tahoe"
+    readonly property bool paperActive: designStyle === "paper"
+    readonly property bool macTahoeActive: tahoeActive
+
+    readonly property bool macTahoeSidebarVibrancy: tahoeActive && SettingsData.macTahoeWindowStyle === "sidebar"
+    readonly property bool macTahoeTinted: DesignSystem.tahoeTinted
+    readonly property bool macTahoeSemanticAccent: DesignSystem.tahoeSemantic
+    readonly property color macGlassContentPaneColor: isLightMode ? Qt.rgba(0.96, 0.96, 0.97, macTahoeTinted ? 0.98 : 0.93) : Qt.rgba(0.11, 0.11, 0.12, macTahoeTinted ? 0.97 : 0.92)
+    readonly property color macGlassBaseColor: SettingsData.shellGlassMode === "clear" ? (isLightMode ? "#ffffff" : "#141418") : (isLightMode ? "#f5f5f7" : "#1c1c20")
+    readonly property real styleWindowRadius: DesignSystem.windowRadius
+    readonly property real stylePaneRadius: DesignStyle.paneRadius(designStyle, cornerRadiusL)
+    readonly property real styleControlRadius: materialActive ? cornerRadiusFull : DesignSystem.controlRadius
+    readonly property real styleCardRadius: materialActive ? groupedListOuterRadius : DesignSystem.cardRadius
+    readonly property real styleCardInnerRadius: materialActive ? groupedListInnerRadius : DesignSystem.groupedListInnerRadius
+    readonly property real styleCardGap: DesignStyle.cardGap(designStyle, groupedListGap)
+    readonly property real styleDialogRadius: materialActive ? cornerRadiusXL : DesignSystem.dialogRadius
+    readonly property real styleMenuRadius: materialActive ? cornerRadiusL : DesignSystem.popupRadius
+    readonly property real styleTabRadius: materialActive ? cornerRadiusM : DesignSystem.tabRadius
+    readonly property real styleToastRadius: DesignStyle.toastRadius(designStyle, cornerRadiusXS)
+    readonly property real styleSidebarInset: DesignSystem.sidebarMargin
+    readonly property real styleSidebarRadius: DesignSystem.sidebarRadius
+    readonly property bool styleBoxedGroups: DesignStyle.usesBoxedGroups(designStyle)
+    readonly property bool styleGlassEnabled: DesignStyle.usesGlass(designStyle)
+    readonly property bool styleNotebookTabs: DesignStyle.usesNotebookTabs(designStyle)
+    readonly property real styleShadowOffset: paperActive ? spacingXXS : 0
+
+    readonly property color styleBorderColor: {
+        if (tahoeActive)
+            return isLightMode ? Qt.rgba(0, 0, 0, macTahoeTinted ? 0.14 : 0.10) : Qt.rgba(1, 1, 1, macTahoeTinted ? 0.22 : 0.16);
+        return paperActive ? DesignSystem.borderStrong : DesignSystem.borderColor;
+    }
+    readonly property color styleDividerColor: materialActive ? outlineVariant : (tahoeActive ? styleBorderColor : DesignSystem.dividerColor)
+    readonly property color styleHighlightBorder: tahoeActive ? withAlpha(contrastLight, isLightMode ? 0.58 : 0.18) : "transparent"
+    readonly property color styleWindowSurface: {
+        if (materialActive)
+            return windowSurface;
+        if (tahoeActive && SettingsData.shellBlurEnabled)
+            return withAlpha(macGlassBaseColor, SettingsData.shellGlassOpacity);
+        return DesignSystem.windowBg;
+    }
+    readonly property color styleSidebarColor: materialActive ? "transparent" : (tahoeActive ? DesignSystem.controlFill : DesignSystem.sidebarBg)
+    readonly property color stylePaneColor: {
+        if (materialActive)
+            return foregroundColor(cardSurface, true);
+        if (tahoeActive)
+            return macTahoeSidebarVibrancy ? macGlassContentPaneColor : "transparent";
+        return DesignSystem.windowBg;
+    }
+    readonly property color styleToolbarColor: tahoeActive ? DesignSystem.controlFill : DesignSystem.headerBg
+    readonly property color styleCardColor: materialActive ? foregroundColor(chipSurface, true) : (tahoeActive ? DesignSystem.controlFill : DesignSystem.cardBg)
+    readonly property color styleControlColor: {
+        if (materialActive)
+            return chipSurface;
+        if (tahoeActive && !macTahoeSemanticAccent)
+            return withAlpha(primary, DesignSystem.controlFill.a);
+        return DesignSystem.controlFill;
+    }
+    readonly property color styleSelectionColor: {
+        switch (designStyle) {
+        case "adwaita":
+            return withAlpha(surfaceText, isLightMode ? 0.09 : 0.12);
+        case "tahoe":
+            return withAlpha(primary, isLightMode ? 0.18 : 0.24);
+        case "paper":
+            return withAlpha(primary, isLightMode ? 0.16 : 0.22);
+        default:
+            return selectedContainer;
+        }
+    }
+    readonly property color stylePopupColor: {
+        switch (designStyle) {
+        case "adwaita":
+            return isLightMode ? surfaceContainerLowest : surfaceContainerHigh;
+        case "tahoe":
+            return withAlpha(isLightMode ? surfaceContainerLowest : surfaceContainerHigh, isLightMode ? 0.88 : 0.82);
+        case "paper":
+            return isLightMode ? surfaceContainerLowest : surfaceContainerLow;
+        default:
+            return surfaceContainer;
+        }
+    }
+    readonly property color styleFieldColor: materialActive ? surfaceContainerLowest : DesignSystem.fieldBg
 
     property var matugenColors: ({})
     property bool colorsLoaded: false
@@ -338,12 +424,12 @@ Singleton {
     property color buttonPressed: primaryPressed
 
     property real spacingXXS: 2
-    property real spacingXS: 4
-    property real spacingS: 8
-    property real spacingM: 12
+    property real spacingXS: materialActive ? 4 : DesignSystem.spacingXS
+    property real spacingS: materialActive ? 8 : DesignSystem.spacingS
+    property real spacingM: materialActive ? 12 : DesignSystem.spacingM
     readonly property real windowInset: spacingM
-    property real spacingL: 16
-    property real spacingXL: 24
+    property real spacingL: materialActive ? 16 : DesignSystem.spacingL
+    property real spacingXL: materialActive ? 24 : DesignSystem.spacingXL
 
     readonly property FontSource typography: FontSource {
         source: SettingsData.fontSource
@@ -543,7 +629,7 @@ Singleton {
     readonly property bool floatingWindowForegroundLayers: SettingsData.floatingWindowForegroundLayers
     readonly property real floatingWindowForegroundTransparency: unitClamp(SettingsData.floatingWindowForegroundTransparency)
     readonly property real floatingWindowForegroundAlpha: Surface.foregroundAlpha(floatingWindowForegroundLayers, floatingWindowForegroundTransparency)
-    readonly property bool translucentWindows: floatingWindowTransparency < 1
+    readonly property bool translucentWindows: styleWindowSurface.a < 1
     readonly property real popupTransparency: floatingWindowTransparency
     readonly property bool foregroundLayers: floatingWindowForegroundLayers
     readonly property real foregroundLayerTransparency: floatingWindowForegroundTransparency
@@ -729,14 +815,19 @@ Singleton {
     }
 
     function applyDmsSettings(text) {
-        if (!text)
-            return;
+        let data;
         try {
-            const data = JSON.parse(text);
-            root.macTahoeActive = Boolean(data.macTahoeUiEnabled) && !Boolean(data.paperModeEnabled);
+            data = JSON.parse(text) ?? {};
         } catch (e) {
-            root.macTahoeActive = false;
+            data = {};
         }
+        SettingsData.macTahoeAppearance = data.macTahoeAppearance === "tinted" ? "tinted" : "clear";
+        SettingsData.macTahoeAccentStyle = data.macTahoeAccentStyle === "tonal" ? "tonal" : "semantic";
+        SettingsData.macTahoeWindowStyle = data.macTahoeWindowStyle === "full_glass" ? "full_glass" : "sidebar";
+        SettingsData.shellBlurEnabled = data.blurEnabled === true;
+        SettingsData.shellGlassMode = data.glassSurfaceMode ?? "theme";
+        SettingsData.shellGlassOpacity = Number.isFinite(data.glassWindowOpacity) ? Math.max(0.04, Math.min(1, data.glassWindowOpacity)) : 0.8;
+        root.designStyle = DesignStyle.resolve(data);
     }
 
     FileView {
@@ -748,7 +839,7 @@ Singleton {
 
         onLoaded: root.applyDmsSettings(dmsSettingsView.text())
         onFileChanged: dmsSettingsView.reload()
-        onLoadFailed: root.macTahoeActive = false
+        onLoadFailed: root.applyDmsSettings("{}")
         Component.onCompleted: root.applyDmsSettings(dmsSettingsView.text())
     }
 

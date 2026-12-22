@@ -68,6 +68,8 @@ ListingView {
 
     DActionButton {
         buttonSize: Theme.buttonHeightXS
+        circular: Theme.materialActive || Theme.tahoeActive
+        radius: Theme.tahoeActive ? buttonSize / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonSize / 2)
         iconName: "close"
         iconSize: Theme.iconSizeSmall
         iconColor: Theme.surfaceVariantText

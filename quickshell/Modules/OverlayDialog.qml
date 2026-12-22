@@ -54,6 +54,8 @@ Popup {
         embedded: false
         opened: false
         focus: root.takesFocus
+        surfaceColor: Theme.materialActive ? Theme.hostSurface : Theme.stylePopupColor
+        surfaceRadius: Theme.styleDialogRadius
         onAccepted: {
             if (root.fieldFocused)
                 return;

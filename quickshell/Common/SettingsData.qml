@@ -40,6 +40,14 @@ Singleton {
     property alias focusRingWidth: adapter.focusRingWidth
     property alias focusRingColor: adapter.focusRingColor
     property alias windowTitleBars: adapter.windowTitleBars
+    // Mirrored from DMS, never serialized into the local Files settings.
+    property string macTahoeAppearance: "clear"
+    property string macTahoeAccentStyle: "semantic"
+    property string macTahoeWindowStyle: "sidebar"
+    property bool shellBlurEnabled: false
+    property string shellGlassMode: "theme"
+    property real shellGlassOpacity: 0.8
+
     property alias floatingWindowTransparency: adapter.floatingWindowTransparency
     property alias floatingWindowForegroundLayers: adapter.floatingWindowForegroundLayers
     property alias floatingWindowForegroundTransparency: adapter.floatingWindowForegroundTransparency

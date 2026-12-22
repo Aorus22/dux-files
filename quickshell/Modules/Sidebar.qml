@@ -154,7 +154,7 @@ DFlickable {
         id: sections
 
         width: sidebar.width
-        spacing: FilesMetrics.sidebarSectionSpacing
+        spacing: Theme.paperActive ? Theme.spacingS : (Theme.tahoeActive ? Theme.spacingM : FilesMetrics.sidebarSectionSpacing)
 
         BookmarksSection {
             id: bookmarksSection
@@ -178,7 +178,17 @@ DFlickable {
             }
         }
 
+        Rectangle {
+            width: sections.width - Theme.spacingS * 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: Theme.dividerWidth
+            visible: (Theme.paperActive || Theme.adwaitaActive) && devicesSection.visible
+            color: Theme.styleDividerColor
+        }
+
         DevicesSection {
+            id: devicesSection
+
             width: sections.width
             currentPath: sidebar.currentPath
             onNavigateRequested: path => sidebar.navigateRequested(path)
@@ -187,7 +197,17 @@ DFlickable {
             onDropRequested: (path, drop) => sidebar.dropRequested(path, drop)
         }
 
+        Rectangle {
+            width: sections.width - Theme.spacingS * 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: Theme.dividerWidth
+            visible: (Theme.paperActive || Theme.adwaitaActive) && networkSection.visible
+            color: Theme.styleDividerColor
+        }
+
         NetworkSection {
+            id: networkSection
+
             width: sections.width
             onNavigateRequested: path => sidebar.navigateRequested(path)
             onTabRequested: path => sidebar.tabRequested(path)
@@ -195,7 +215,17 @@ DFlickable {
             onDropRequested: (path, drop) => sidebar.dropRequested(path, drop)
         }
 
+        Rectangle {
+            width: sections.width - Theme.spacingS * 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: Theme.dividerWidth
+            visible: (Theme.paperActive || Theme.adwaitaActive) && gamesSection.visible
+            color: Theme.styleDividerColor
+        }
+
         GamesSection {
+            id: gamesSection
+
             width: sections.width
             currentPath: sidebar.currentPath
             onNavigateRequested: path => sidebar.navigateRequested(path)

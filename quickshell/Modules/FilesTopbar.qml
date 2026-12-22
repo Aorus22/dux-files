@@ -233,14 +233,78 @@ Item {
             search.text = filterText;
     }
 
-    implicitHeight: FilesMetrics.topbarControlSize
+    implicitHeight: Theme.tahoeActive ? FilesMetrics.topbarControlSize + Theme.spacingXS * 2 : FilesMetrics.topbarControlSize
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
+
+    readonly property color actionFill: Theme.tahoeActive ? "transparent" : Theme.materialActive ? Theme.chipSurface : Theme.styleControlColor
+    property bool showPath: false
+    readonly property alias pathSlot: trail
+    signal moveRequested()
+    signal maximizeRequested()
+    property string folderTitle: currentPath ? FilePaths.baseName(currentPath) : ""
+    readonly property real freeWidth: Math.max(0, width - leftActions.width - rightActions.width - FilesMetrics.topbarSpacing * 2)
+    readonly property real searchWidth: Theme.tahoeActive ? Math.min(Theme.fontSizeMedium * 16, Math.max(FilesMetrics.topbarControlSize, freeWidth - Theme.fontSizeMedium * 12)) : freeWidth
+
+    component ToolGroup: Rectangle {
+        required property Item tools
+        visible: Theme.tahoeActive && tools.width > 0
+        anchors.centerIn: tools
+        width: tools.width + Theme.spacingXS * 2
+        height: FilesMetrics.topbarControlSize + Theme.spacingXS
+        radius: height / 2
+        color: Theme.styleToolbarColor
+        border.width: Theme.outlineWidth
+        border.color: Theme.styleBorderColor
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: Theme.tahoeActive
+        // Only empty space reaches this background, below every toolbar control.
+        onDoubleClicked: topbar.maximizeRequested()
+        onPositionChanged: {
+            if (pressed && !moved) {
+                moved = true;
+                topbar.moveRequested();
+            }
+        }
+        property bool moved: false
+        onPressed: moved = false
+    }
+
+    ToolGroup { tools: leftActions }
+    ToolGroup { tools: rightActions }
+
+    Item {
+        id: trail
+        anchors.left: leftActions.right
+        anchors.leftMargin: Theme.spacingL
+        anchors.right: rightActions.left
+        anchors.rightMargin: Theme.spacingL
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height
+        visible: topbar.showPath
+    }
+
+    Text {
+        anchors.fill: trail
+        verticalAlignment: Text.AlignVCenter
+        visible: Theme.tahoeActive && !topbar.showPath && width > Theme.fontSizeXLarge * 2
+        text: topbar.folderTitle
+        textFormat: Text.PlainText
+        elide: Text.ElideRight
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSizeXLarge
+        font.weight: Font.Bold
+        color: Theme.surfaceText
+    }
 
     Row {
         id: leftActions
 
         anchors.left: parent.left
+        anchors.leftMargin: Theme.tahoeActive ? Theme.spacingXS : 0
         anchors.verticalCenter: parent.verticalCenter
         spacing: FilesMetrics.topbarGroupSpacing
 
@@ -253,6 +317,7 @@ Item {
         }
 
         NavButtonPair {
+            grouped: Theme.tahoeActive
             anchors.verticalCenter: parent.verticalCenter
             backEnabled: topbar.backEnabled
             forwardEnabled: topbar.forwardEnabled
@@ -265,7 +330,7 @@ Item {
             visible: topbar.showNewFolder
             enabled: topbar.currentPath !== "" && !topbar.virtualActive
             iconName: FileActions.icon("newFolder")
-            backgroundColor: Theme.chipSurface
+            backgroundColor: topbar.actionFill
             tooltipText: I18n.tr("New folder", "file browser toolbar button creating a folder")
             onClicked: topbar.newFolderRequested()
         }
@@ -275,15 +340,16 @@ Item {
         id: rightActions
 
         anchors.right: parent.right
+        anchors.rightMargin: Theme.tahoeActive ? topbar.searchWidth + FilesMetrics.topbarSpacing + Theme.spacingXS : 0
         anchors.verticalCenter: parent.verticalCenter
-        spacing: FilesMetrics.topbarSpacing
+        spacing: Theme.tahoeActive ? Theme.spacingXXS : FilesMetrics.topbarSpacing
 
         FlatButton {
             anchors.verticalCenter: parent.verticalCenter
             visible: topbar.showHiddenToggle
             iconName: topbar.hiddenShown ? "visibility" : "visibility_off"
-            iconColor: topbar.hiddenShown ? Theme.onPrimary : Theme.surfaceText
-            backgroundColor: topbar.hiddenShown ? Theme.primary : Theme.chipSurface
+            iconColor: topbar.hiddenShown ? (Theme.tahoeActive ? Theme.primary : Theme.onPrimary) : Theme.surfaceText
+            backgroundColor: topbar.hiddenShown ? (Theme.tahoeActive ? Theme.styleSelectionColor : Theme.primary) : (topbar.actionFill)
             tooltipText: FileActions.label("showHidden")
             onClicked: topbar.hiddenToggled()
         }
@@ -294,7 +360,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: !topbar.compact
             iconName: topbar.currentViewMode.icon
-            backgroundColor: Theme.chipSurface
+            backgroundColor: topbar.actionFill
             tooltipText: I18n.tr("View", "keyboard shortcut group")
             onClicked: menu.toggle(viewButton, "view")
         }
@@ -303,8 +369,8 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: !topbar.compact
             iconName: "view_sidebar"
-            iconColor: topbar.previewOpen ? Theme.onPrimary : Theme.surfaceText
-            backgroundColor: topbar.previewOpen ? Theme.primary : Theme.chipSurface
+            iconColor: topbar.previewOpen ? (Theme.tahoeActive ? Theme.primary : Theme.onPrimary) : Theme.surfaceText
+            backgroundColor: topbar.previewOpen ? (Theme.tahoeActive ? Theme.styleSelectionColor : Theme.primary) : (topbar.actionFill)
             tooltipText: topbar.previewLabel
             onClicked: topbar.previewToggled()
         }
@@ -313,7 +379,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: !topbar.compact && topbar.previewExpandable
             iconName: "open_in_full"
-            backgroundColor: Theme.chipSurface
+            backgroundColor: topbar.actionFill
             tooltipText: topbar.previewExpandLabel
             onClicked: topbar.previewExpandRequested()
         }
@@ -322,20 +388,21 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: !topbar.compact && topbar.showSplit
             iconName: "splitscreen_vertical_add"
-            iconColor: topbar.splitView ? Theme.onPrimary : Theme.surfaceText
-            backgroundColor: topbar.splitView ? Theme.primary : Theme.chipSurface
+            iconColor: topbar.splitView ? (Theme.tahoeActive ? Theme.primary : Theme.onPrimary) : Theme.surfaceText
+            backgroundColor: topbar.splitView ? (Theme.tahoeActive ? Theme.styleSelectionColor : Theme.primary) : (topbar.actionFill)
             tooltipText: I18n.tr("Split view", "tooltip on the button showing a second pane")
             onClicked: topbar.splitToggled()
         }
 
         FileSortButton {
             id: sortButton
+            grouped: Theme.tahoeActive
 
             anchors.verticalCenter: parent.verticalCenter
             keys: topbar.activeSortKeys
             sortKey: topbar.sortKey
             descending: topbar.sortDescending
-            showLabel: !topbar.compact
+            showLabel: !topbar.compact && !Theme.tahoeActive
             onSortKeySelected: key => topbar.sortKeySelected(key)
             onDirectionToggled: topbar.sortDirectionToggled()
         }
@@ -346,7 +413,7 @@ Item {
             focusPolicy: Qt.TabFocus
             buttonSize: FilesMetrics.topbarControlSize
             iconSize: Theme.iconSizeMedium
-            backgroundColor: Theme.chipSurface
+            backgroundColor: topbar.actionFill
         }
 
         FlatButton {
@@ -354,8 +421,8 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             visible: topbar.showOverflow
-            iconName: "more_vert"
-            backgroundColor: Theme.chipSurface
+            iconName: Theme.tahoeActive ? "more_horiz" : "more_vert"
+            backgroundColor: topbar.actionFill
             tooltipText: I18n.tr("More actions", "tooltip on the overflow menu button")
             onClicked: menu.toggle(overflowButton, "more")
         }
@@ -557,14 +624,15 @@ Item {
     DSearchField {
         id: search
 
-        anchors.left: leftActions.right
-        anchors.right: rightActions.left
-        anchors.leftMargin: FilesMetrics.topbarSpacing
-        anchors.rightMargin: FilesMetrics.topbarSpacing
+        width: topbar.searchWidth
+        anchors.right: Theme.tahoeActive ? parent.right : rightActions.left
+        anchors.rightMargin: Theme.tahoeActive ? 0 : FilesMetrics.topbarSpacing
         anchors.verticalCenter: parent.verticalCenter
         fieldHeight: FilesMetrics.topbarControlSize
         leftIconSize: Theme.iconSizeMedium
-        backgroundColor: Theme.surfaceContainerLowest
+        cornerRadius: Theme.tahoeActive ? fieldHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : Theme.cornerRadiusL)
+        backgroundColor: Theme.styleFieldColor
+        normalBorderColor: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
         placeholderText: I18n.tr("Search in Files", "placeholder in the search field")
         keyForwardTargets: [topbar]
         onFocusStateChanged: hasFocus => topbar.searchFocused = hasFocus

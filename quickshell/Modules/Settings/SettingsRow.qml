@@ -37,8 +37,8 @@ T.Control {
     readonly property bool hasText: title !== "" || subtitle !== ""
     readonly property bool isFirstInGroup: edgeRow(true) === root
     readonly property bool isLastInGroup: edgeRow(false) === root
-    property real topRadius: isFirstInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius
-    property real bottomRadius: isLastInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius
+    property real topRadius: isFirstInGroup ? Theme.styleCardRadius : Theme.styleCardInnerRadius
+    property real bottomRadius: isLastInGroup ? Theme.styleCardRadius : Theme.styleCardInnerRadius
     readonly property real minHeight: subtitle !== "" ? SettingsMetrics.rowMinHeightTwoLine : SettingsMetrics.rowMinHeight
 
     signal clicked
@@ -143,6 +143,18 @@ T.Control {
         topRightRadius: root.topRadius
         bottomLeftRadius: root.bottomRadius
         bottomRightRadius: root.bottomRadius
+    }
+
+    Rectangle {
+        visible: Theme.styleBoxedGroups && !root.isLastInGroup
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.tahoeActive ? root.paddingH : Theme.outlineWidth
+        anchors.rightMargin: Theme.tahoeActive ? root.paddingH : Theme.outlineWidth
+        height: Theme.dividerWidth
+        color: Theme.styleDividerColor
+        z: 1
     }
 
     Rectangle {

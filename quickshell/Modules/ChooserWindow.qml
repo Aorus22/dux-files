@@ -94,7 +94,7 @@ FloatingWindow {
     implicitWidth: Math.min(FileBrowserMetrics.pickerWidth, (screen?.width ?? FileBrowserMetrics.pickerWidth) * FileBrowserMetrics.pickerScreenFraction)
     implicitHeight: Math.min(FileBrowserMetrics.pickerHeight, (screen?.height ?? FileBrowserMetrics.pickerHeight) * FileBrowserMetrics.pickerScreenFraction)
     minimumSize: Qt.size(FileBrowserMetrics.pickerMinWidth, FileBrowserMetrics.pickerMinHeight)
-    color: Theme.windowSurface
+    color: Theme.styleWindowSurface
     surfaceFormat.opaque: false
     visible: request !== null
 
@@ -412,7 +412,7 @@ FloatingWindow {
             event.accepted = true;
         }
 
-        DWindowHeader {
+        StyleWindowHeader {
             id: header
 
             anchors.top: parent.top
@@ -442,12 +442,32 @@ FloatingWindow {
                 }
             }
 
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: Theme.styleSidebarInset
+                anchors.rightMargin: Theme.tahoeActive ? Theme.spacingS : 0
+                visible: !Theme.materialActive && parent.width > 0
+                radius: Theme.styleSidebarRadius
+                color: Theme.styleSidebarColor
+                border.width: Theme.tahoeActive ? Theme.outlineWidth : 0
+                border.color: Theme.styleBorderColor
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: Theme.dividerWidth
+                    visible: Theme.adwaitaActive || Theme.paperActive
+                    color: Theme.styleDividerColor
+                }
+            }
+
             Sidebar {
                 id: sidebar
 
                 anchors.fill: parent
-                anchors.margins: FilesMetrics.sidebarPadding
-                anchors.topMargin: 0
+                anchors.margins: Theme.tahoeActive ? Theme.spacingS + Theme.spacingXS : FilesMetrics.sidebarPadding
+                anchors.topMargin: Theme.tahoeActive ? Theme.spacingS + Theme.spacingXS : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0)
                 visible: parent.width > 0
                 currentPath: pane.path
                 onNavigateRequested: path => pane.navigate(path)
@@ -458,23 +478,32 @@ FloatingWindow {
             }
         }
 
-        Item {
+        Rectangle {
             id: content
 
             anchors.top: header.bottom
+            anchors.topMargin: Theme.tahoeActive || Theme.paperActive ? Theme.spacingS : 0
             anchors.bottom: footer.top
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottomMargin: FilesMetrics.contentSpacing
-            anchors.leftMargin: Math.max(FilesMetrics.contentMarginH, sidebarSlot.width)
-            anchors.rightMargin: FilesMetrics.contentMarginH
+            anchors.leftMargin: Theme.adwaitaActive ? sidebarSlot.width : Math.max(FilesMetrics.contentMarginH, sidebarSlot.width)
+            anchors.rightMargin: Theme.adwaitaActive ? 0 : FilesMetrics.contentMarginH
+            radius: Theme.tahoeActive || Theme.paperActive ? Theme.stylePaneRadius : 0
+            color: Theme.tahoeActive || Theme.adwaitaActive || Theme.paperActive ? Theme.stylePaneColor : "transparent"
+            border.width: Theme.macTahoeSidebarVibrancy || Theme.paperActive ? Theme.outlineWidth : 0
+            border.color: Theme.styleBorderColor
+            clip: Theme.tahoeActive
 
             FilesTopbar {
                 id: topbar
 
                 anchors.top: parent.top
+                anchors.topMargin: Theme.materialActive ? 0 : Theme.spacingS
                 anchors.left: parent.left
+                anchors.leftMargin: Theme.materialActive ? 0 : FilesMetrics.contentMarginH
                 anchors.right: parent.right
+                anchors.rightMargin: Theme.materialActive ? 0 : FilesMetrics.contentMarginH
                 showSidebarToggle: !window.compact
                 showNewFolder: true
                 showSplit: false
@@ -524,11 +553,14 @@ FloatingWindow {
             FilesPane {
                 id: pane
 
+                paneBackgroundColor: Theme.tahoeActive ? "transparent" : Theme.stylePaneColor
+                paneCornerRadius: Theme.tahoeActive ? 0 : Theme.stylePaneRadius
+                paneBorderWidthOverride: Theme.paperActive ? 0 : -1
                 anchors.top: topbar.bottom
                 anchors.bottom: parent.bottom
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.topMargin: FilesMetrics.contentSpacing
+                anchors.topMargin: Theme.tahoeActive ? FilesMetrics.contentSpacing / 2 : FilesMetrics.contentSpacing
                 focus: !window.saving
                 folderViews: false
                 showHidden: window.showHidden
@@ -668,6 +700,9 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: window.saving
                     controlHeight: Theme.buttonHeightS
+                    cornerRadius: Theme.tahoeActive ? controlHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : Theme.cornerRadiusL)
+                    backgroundColor: Theme.styleFieldColor
+                    normalBorderColor: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
                     placeholderText: I18n.tr("Enter filename...", "file browser save filename input placeholder")
                     isError: text.trim() !== "" && !window.canAccept
                     onAccepted: window.acceptCurrent()
@@ -694,6 +729,8 @@ FloatingWindow {
                     DButton {
                         enabled: window.canAccept
                         text: window.acceptText
+                        shape: Theme.adwaitaActive || Theme.paperActive ? "square" : "round"
+                        radius: Theme.tahoeActive ? buttonHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonHeight / 2)
                         onClicked: window.acceptCurrent()
                     }
                 }

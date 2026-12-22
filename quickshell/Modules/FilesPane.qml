@@ -9,10 +9,12 @@ import qs.DCommon.FileBrowser
 FocusScope {
     id: pane
 
+    property Item pathHost: null
     property bool active: true
     property bool showActiveOutline: false
-    property color paneBackgroundColor: Theme.foregroundColor(Theme.cardSurface, true)
+    property color paneBackgroundColor: Theme.stylePaneColor
     property real paneCornerRadius: FilesMetrics.paneRadius
+    property real paneBorderWidthOverride: -1
     property bool showHidden: false
     property string sortKey: SessionData.lastUsed("sortKey", SettingsData.defaultSort)
     property bool sortDescending: SessionData.lastUsed("sortDescending", SettingsData.defaultSortDescending)
@@ -533,6 +535,7 @@ FocusScope {
         folderJump: FolderHistory
         unlistedPaths: [TrashService.filesPath, RecentService.path]
         header: pane.filtering ? filterHeader : null
+        pathHost: pane.pathHost
         pathBarTrailing: paneStatus
         emptyText: {
             if (pane.virtualActive)
@@ -542,10 +545,17 @@ FocusScope {
             return I18n.tr("This folder is empty", "empty directory placeholder");
         }
         paneColor: pane.paneBackgroundColor
+        chipColor: Theme.materialActive ? Theme.chipSurface : Theme.styleControlColor
         paneRadius: pane.paneCornerRadius
         paneMargin: FilesMetrics.paneBodyMargin
-        paneBorderWidth: pane.showActiveOutline && pane.active ? Theme.outlineWidthFocused : 0
-        paneBorderColor: Theme.primary
+        paneBorderWidth: {
+            if (pane.paneBorderWidthOverride >= 0)
+                return pane.paneBorderWidthOverride;
+            if (pane.showActiveOutline && pane.active)
+                return Theme.adwaitaActive ? Theme.outlineWidth : Theme.outlineWidthFocused;
+            return 0;
+        }
+        paneBorderColor: pane.showActiveOutline && pane.active ? Theme.primary : Theme.styleBorderColor
         onNavigating: target => pane.resolveFolder(target, pane.restoringView ?? pane.browsingView)
         onActivateRequested: entry => pane.activateRequested(entry)
         onItemMenuRequested: (index, pointX, pointY, modifiers) => pane.requestItemMenu(index, pointX, pointY, modifiers)

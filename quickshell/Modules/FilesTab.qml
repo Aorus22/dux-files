@@ -19,15 +19,68 @@ StyledButton {
     signal dropped(var drop)
     signal menuRequested(real pointX, real pointY)
 
-    readonly property color contentColor: current ? Theme.primary : Theme.onSurfaceVariant
+    readonly property color contentColor: {
+        if (Theme.materialActive)
+            return current ? Theme.primary : Theme.onSurfaceVariant;
+        return current ? Theme.surfaceText : Theme.surfaceVariantText;
+    }
 
     implicitWidth: Math.max(FilesMetrics.tabMinWidth, Math.min(FilesMetrics.tabMaxWidth, title.implicitWidth + closeButton.width + Theme.spacingL))
-    implicitHeight: FilesMetrics.tabHeight
-    radius: Theme.cornerRadiusM
-    color: dragging ? Theme.surfaceContainerHigh : dropZone.containsDrag ? Theme.primaryContainer : "transparent"
+    implicitHeight: Theme.paperActive ? FilesMetrics.tabHeight + 2 : FilesMetrics.tabHeight
+    radius: Theme.paperActive ? 0 : (Theme.tahoeActive ? height / 2 : Theme.styleTabRadius)
+    topLeftRadius: Theme.paperActive ? Theme.styleTabRadius : radius
+    topRightRadius: Theme.paperActive ? Theme.styleTabRadius : radius
+    bottomLeftRadius: Theme.paperActive ? 0 : radius
+    bottomRightRadius: Theme.paperActive ? 0 : radius
+    z: dragging ? 2 : (Theme.paperActive && current ? 1 : 0)
+    color: {
+        if (dragging)
+            return Theme.surfaceContainerHigh;
+        if (dropZone.containsDrag)
+            return Theme.primaryContainer;
+        if (Theme.paperActive)
+            return current ? Theme.stylePaneColor : Theme.withAlpha(Theme.surfaceText, Theme.isLightMode ? 0.04 : 0.06);
+        if (Theme.tahoeActive)
+            return current ? (Theme.isLightMode ? Theme.surfaceContainerLowest : Theme.surfaceContainerHigh) : "transparent";
+        if (Theme.adwaitaActive)
+            return current ? Theme.styleSelectionColor : "transparent";
+        return "transparent";
+    }
+    border.width: {
+        if (Theme.tahoeActive && current)
+            return Theme.outlineWidth;
+        if (Theme.paperActive)
+            return Theme.outlineWidth;
+        return 0;
+    }
+    border.color: Theme.paperActive ? (current ? Theme.styleBorderColor : Theme.styleDividerColor) : Theme.styleBorderColor
     Accessible.role: Accessible.PageTab
     Accessible.name: label
     Accessible.selected: current
+
+    // In Paper mode, erase the bottom border on the active tab so it merges into the sheet below.
+    Rectangle {
+        visible: Theme.paperActive && tab.current
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: Theme.outlineWidth
+        anchors.rightMargin: Theme.outlineWidth
+        height: Theme.outlineWidth + 1
+        color: Theme.stylePaneColor
+    }
+
+    // Subtle top ink accent on active Paper notebook tab
+    Rectangle {
+        visible: Theme.paperActive && tab.current
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: Theme.spacingXS
+        anchors.rightMargin: Theme.spacingXS
+        height: 2
+        color: Theme.primary
+    }
 
     StateLayer {
         control: tab
@@ -112,6 +165,7 @@ StyledButton {
     Rectangle {
         anchors.bottom: parent.bottom
         anchors.horizontalCenter: parent.horizontalCenter
+        visible: Theme.materialActive
         width: tab.current ? Math.max(Theme.tabIndicatorMinWidth, tab.width - Theme.spacingL) : 0
         height: Theme.tabIndicatorHeight
         radius: Theme.cornerRadiusFull

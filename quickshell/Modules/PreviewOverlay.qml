@@ -151,10 +151,10 @@ FocusScope {
 
         anchors.fill: parent
         anchors.margins: Theme.spacingXL
-        radius: Theme.cornerRadiusL
-        color: Theme.foregroundColor(Theme.surfaceContainer, true)
+        radius: Theme.styleDialogRadius
+        color: Theme.materialActive ? Theme.foregroundColor(Theme.surfaceContainer, true) : Theme.stylePopupColor
         border.width: Theme.outlineWidth
-        border.color: Theme.outlineVariant
+        border.color: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
 
         MouseArea {
             anchors.fill: parent
@@ -188,9 +188,20 @@ FocusScope {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
                 iconName: "close"
+                circular: Theme.materialActive || Theme.tahoeActive
+                radius: Theme.tahoeActive ? buttonSize / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonSize / 2)
                 tooltipText: I18n.tr("Close", "tooltip on the button closing the large preview")
                 onClicked: overlay.dismiss()
             }
+        }
+
+        Rectangle {
+            anchors.top: header.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Theme.dividerWidth
+            visible: Theme.adwaitaActive || Theme.paperActive
+            color: Theme.styleDividerColor
         }
 
         Item {
@@ -284,6 +295,17 @@ FocusScope {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
             }
+        }
+
+        Rectangle {
+            anchors.centerIn: controls
+            width: controls.implicitWidth + Theme.spacingM * 2
+            height: controls.implicitHeight + Theme.spacingXS * 2
+            visible: !Theme.materialActive
+            radius: Theme.tahoeActive ? height / 2 : Theme.styleControlRadius
+            color: Theme.styleToolbarColor
+            border.width: Theme.outlineWidth
+            border.color: Theme.styleBorderColor
         }
 
         RowLayout {

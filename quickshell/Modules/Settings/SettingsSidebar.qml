@@ -107,7 +107,9 @@ Item {
                 id: searchField
 
                 width: navColumn.width - navColumn.padding * 2
-                backgroundColor: Theme.surfaceContainerLowest
+                cornerRadius: Theme.tahoeActive ? fieldHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : Theme.cornerRadiusL)
+                backgroundColor: Theme.styleFieldColor
+                normalBorderColor: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
                 placeholderText: I18n.tr("Search settings", "placeholder in the settings search field")
                 onAccepted: root.searchAccepted()
             }
@@ -119,7 +121,7 @@ Item {
                     id: groupColumn
                     required property var modelData
                     width: navColumn.width - navColumn.padding * 2
-                    spacing: Theme.groupedListGap
+                    spacing: Theme.materialActive ? Theme.groupedListGap : 2
 
                     Repeater {
                         model: groupColumn.modelData

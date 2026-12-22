@@ -35,25 +35,36 @@ Rectangle {
     }
 
     readonly property var accentPair: Theme.accent(accent)
-    readonly property color badgeColor: accentPair?.container ?? Theme.withAlpha(Theme.primary, Theme.tonalTintAlpha)
-    readonly property color glyphColor: accentPair?.onContainer ?? Theme.primary
-    readonly property real topRadius: isFirstInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius
-    readonly property real bottomRadius: isLastInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius
+    readonly property color badgeColor: Theme.materialActive ? (accentPair?.container ?? Theme.withAlpha(Theme.primary, Theme.tonalTintAlpha)) : "transparent"
+    readonly property color glyphColor: Theme.tahoeActive ? Theme.primary : (Theme.adwaitaActive || Theme.paperActive ? (active ? Theme.primary : Theme.surfaceText) : (accentPair?.onContainer ?? Theme.primary))
+    readonly property real topRadius: Theme.materialActive ? (isFirstInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius) : (Theme.tahoeActive ? 11 : (Theme.adwaitaActive ? Theme.styleControlRadius : Theme.styleCardRadius))
+    readonly property real bottomRadius: Theme.materialActive ? (isLastInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius) : topRadius
 
     width: parent?.width ?? 0
-    height: Math.max(SettingsMetrics.navItemMinHeight, textColumn.implicitHeight + Theme.spacingS * 2)
+    height: Math.max(Theme.materialActive ? SettingsMetrics.navItemMinHeight : 44, textColumn.implicitHeight + Theme.spacingS * 2)
     topLeftRadius: topRadius
     topRightRadius: topRadius
     bottomLeftRadius: bottomRadius
     bottomRightRadius: bottomRadius
-    border.width: Theme.layerOutlineWidth
-    border.color: Theme.outlineMedium
+    border.width: Theme.materialActive ? Theme.layerOutlineWidth : (Theme.paperActive && active ? Theme.outlineWidth : 0)
+    border.color: Theme.materialActive ? Theme.outlineMedium : Theme.styleBorderColor
     color: {
         if (active)
             return SettingsMetrics.selectedRowColor;
         if (highlighted)
             return Theme.blend(SettingsMetrics.sidebarRowColor, Theme.primary, SettingsMetrics.highlightBlend);
         return SettingsMetrics.sidebarRowColor;
+    }
+
+    Rectangle {
+        visible: Theme.paperActive && root.active
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: Theme.spacingXS
+        anchors.bottomMargin: Theme.spacingXS
+        width: 3
+        color: Theme.primary
     }
 
     Behavior on color {

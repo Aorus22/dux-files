@@ -13,11 +13,11 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Theme.spacingXXS
-        height: FilesMetrics.splitterHandleHeight
-        radius: Theme.cornerRadiusFull
-        color: handle.containsMouse || handle.pressed ? Theme.primary : Theme.outlineVariant
-        opacity: handle.containsMouse || handle.pressed ? 1 : Theme.pendingOpacity
+        width: Theme.adwaitaActive || Theme.paperActive ? Theme.dividerWidth : Theme.spacingXXS
+        height: Theme.adwaitaActive || Theme.paperActive ? parent.height : FilesMetrics.splitterHandleHeight
+        radius: Theme.adwaitaActive || Theme.paperActive ? 0 : Theme.cornerRadiusFull
+        color: handle.containsMouse || handle.pressed ? Theme.primary : (Theme.materialActive ? Theme.outlineVariant : Theme.styleDividerColor)
+        opacity: handle.containsMouse || handle.pressed ? 1 : (Theme.adwaitaActive || Theme.paperActive ? 1 : Theme.pendingOpacity)
 
         Behavior on color {
             enabled: Theme.animationsEnabled

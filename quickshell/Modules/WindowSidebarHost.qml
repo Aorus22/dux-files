@@ -69,8 +69,8 @@ Item {
     component WindowSidebar: Sidebar {
         id: sidebar
 
-        anchors.margins: FilesMetrics.sidebarPadding
-        anchors.topMargin: 0
+        anchors.margins: Theme.tahoeActive ? Theme.spacingS + Theme.spacingXS : FilesMetrics.sidebarPadding
+        anchors.topMargin: Theme.tahoeActive ? (host.docked ? FilesMetrics.topbarControlSize + Theme.spacingS * 2 + Theme.spacingXS : Theme.spacingS + Theme.spacingXS) : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0)
         currentPath: host.mainWindow.currentPath
         onVisibleChanged: {
             if (visible)
@@ -121,6 +121,25 @@ Item {
             }
         }
 
+        Rectangle {
+            id: sidebarSurface
+
+            anchors.fill: parent
+            anchors.margins: Theme.tahoeActive ? 0 : Theme.styleSidebarInset
+            anchors.rightMargin: 0
+            visible: !Theme.materialActive && parent.width > 0
+            radius: Theme.tahoeActive ? 0 : Theme.styleSidebarRadius
+            color: Theme.styleSidebarColor
+            Rectangle {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                width: Theme.dividerWidth
+                visible: !Theme.materialActive
+                color: Theme.styleDividerColor
+            }
+        }
+
         WindowSidebar {
             id: dockedSidebar
 
@@ -142,9 +161,9 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: Theme.outlineWidthFocused
-            height: FilesMetrics.splitterHandleHeight
-            radius: Theme.cornerRadiusFull
+            width: Theme.adwaitaActive || Theme.paperActive ? Theme.dividerWidth : Theme.outlineWidthFocused
+            height: Theme.adwaitaActive || Theme.paperActive ? parent.height : FilesMetrics.splitterHandleHeight
+            radius: Theme.adwaitaActive || Theme.paperActive ? 0 : Theme.cornerRadiusFull
             color: Theme.primary
             visible: sidebarResizeArea.containsMouse || sidebarResizeArea.pressed
         }
@@ -207,17 +226,19 @@ Item {
         width: Math.max(FilesMetrics.sidebarMinWidth, Math.min(host.width - FilesMetrics.contentMarginH * 2, CacheData.sidebarWidth))
         visible: x > -width
         x: host.overlayOpen ? 0 : -width
-        color: Theme.foregroundColor(Theme.surfaceContainerLow, true)
-        topRightRadius: Theme.windowRadius
-        bottomRightRadius: Theme.windowRadius
+        color: Theme.materialActive ? Theme.foregroundColor(Theme.surfaceContainerLow, true) : Theme.styleSidebarColor
+        border.width: Theme.materialActive ? 0 : Theme.outlineWidth
+        border.color: Theme.styleBorderColor
+        topRightRadius: Theme.tahoeActive ? Theme.styleSidebarRadius : (Theme.paperActive ? Theme.stylePaneRadius : Theme.windowRadius)
+        bottomRightRadius: topRightRadius
 
         DC.ElevationShadow {
             anchors.fill: parent
             z: -1
             level: Theme.elevationLevel1
-            targetRadius: Theme.windowRadius
+            targetRadius: sidebarOverlay.topRightRadius
             targetColor: sidebarOverlay.color
-            shadowEnabled: Theme.elevationEnabled
+            shadowEnabled: Theme.elevationEnabled && !Theme.paperActive
         }
 
         Behavior on x {

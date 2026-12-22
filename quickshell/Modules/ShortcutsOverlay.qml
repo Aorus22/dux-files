@@ -43,49 +43,80 @@ OverlayDialog {
 
                     StyledText {
                         text: group.modelData.label
-                        color: Theme.primary
+                        color: Theme.materialActive ? Theme.primary : Theme.surfaceText
                         font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Theme.fontWeightMedium
+                        font.weight: Theme.materialActive ? Theme.fontWeightMedium : Font.Bold
                     }
 
-                    Repeater {
-                        model: Shortcuts.inGroup(group.modelData.id, overlay.vimKeys)
+                    Rectangle {
+                        width: group.width
+                        height: entriesCol.implicitHeight
+                        radius: Theme.styleBoxedGroups ? Theme.styleCardRadius : 0
+                        color: Theme.styleBoxedGroups ? Theme.styleCardColor : "transparent"
+                        border.width: Theme.styleBoxedGroups ? Theme.outlineWidth : 0
+                        border.color: Theme.styleBorderColor
 
-                        Item {
-                            id: entry
+                        Column {
+                            id: entriesCol
 
-                            required property var modelData
+                            width: parent.width
 
-                            width: group.width
-                            height: Math.max(keys.implicitHeight, label.implicitHeight) + Theme.spacingXXS
+                            Repeater {
+                                model: Shortcuts.inGroup(group.modelData.id, overlay.vimKeys)
 
-                            StyledText {
-                                id: label
+                                Item {
+                                    id: entry
 
-                                anchors.left: parent.left
-                                anchors.right: keys.left
-                                anchors.rightMargin: Theme.spacingM
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: entry.modelData.label
-                                color: Theme.surfaceText
-                                font.pixelSize: Theme.fontSizeSmall
-                                elide: Text.ElideRight
-                            }
+                                    required property var modelData
+                                    required property int index
 
-                            Row {
-                                id: keys
+                                    readonly property var groupEntries: Shortcuts.inGroup(group.modelData.id, overlay.vimKeys)
 
-                                anchors.right: parent.right
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: Theme.spacingXXS
+                                    width: entriesCol.width
+                                    height: Math.max(keys.implicitHeight, label.implicitHeight) + (Theme.styleBoxedGroups ? Theme.spacingS * 2 : Theme.spacingXXS)
 
-                                Repeater {
-                                    model: Shortcuts.keysFor(entry.modelData, overlay.vimKeys)
+                                    StyledText {
+                                        id: label
 
-                                    DKeycap {
-                                        required property string modelData
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: Theme.styleBoxedGroups ? Theme.spacingM : 0
+                                        anchors.right: keys.left
+                                        anchors.rightMargin: Theme.spacingM
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: entry.modelData.label
+                                        color: Theme.surfaceText
+                                        font.pixelSize: Theme.fontSizeSmall
+                                        elide: Text.ElideRight
+                                    }
 
-                                        text: modelData
+                                    Row {
+                                        id: keys
+
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: Theme.styleBoxedGroups ? Theme.spacingM : 0
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: Theme.spacingXXS
+
+                                        Repeater {
+                                            model: Shortcuts.keysFor(entry.modelData, overlay.vimKeys)
+
+                                            DKeycap {
+                                                required property string modelData
+
+                                                text: modelData
+                                            }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        visible: Theme.styleBoxedGroups && entry.index < entry.groupEntries.length - 1
+                                        anchors.bottom: parent.bottom
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        anchors.leftMargin: Theme.tahoeActive ? Theme.spacingM : Theme.outlineWidth
+                                        anchors.rightMargin: Theme.tahoeActive ? Theme.spacingM : Theme.outlineWidth
+                                        height: Theme.dividerWidth
+                                        color: Theme.styleDividerColor
                                     }
                                 }
                             }

@@ -45,7 +45,8 @@ FloatingWindow {
     readonly property PaneActions paneActions: paneActions
     readonly property WindowSidebarHost sidebar: sidebarHost
     readonly property FilesTopbar topbar: topbar
-    readonly property bool headerHostsJobs: !header.compositorDecorated
+    readonly property bool toolbarPathVisible: Theme.tahoeActive && !activePane.virtualActive && !activePane.resultsActive
+    readonly property bool headerHostsJobs: !Theme.tahoeActive && !header.compositorDecorated
     readonly property PreviewOverlay preview: previewOverlay
     readonly property var activePane: splitView && activePaneIndex === 1 && secondPane ? secondPane : primaryPane
     readonly property string currentPath: activePane.path
@@ -67,7 +68,7 @@ FloatingWindow {
     implicitWidth: SessionData.windowWidth
     implicitHeight: SessionData.windowHeight
     minimumSize: Qt.size(FilesMetrics.windowMinWidth, FilesMetrics.windowMinHeight)
-    color: Theme.windowSurface
+    color: Theme.styleWindowSurface
     surfaceFormat.opaque: false
     visible: true
 
@@ -330,6 +331,7 @@ FloatingWindow {
 
     FloatingWindowControls {
         id: windowControls
+        customHeader: Theme.tahoeActive
 
         targetWindow: window
     }
@@ -338,13 +340,15 @@ FloatingWindow {
         id: pane
 
         property int paneIndex: 0
+        pathHost: window.toolbarPathVisible && active ? topbar.pathSlot : null
 
         active: window.activePaneIndex === paneIndex
         showHidden: window.showHidden
         previewOpen: window.previewOpen
         showActiveOutline: window.splitView
-        paneBackgroundColor: Theme.macTahoeActive ? "transparent" : Theme.foregroundColor(Theme.cardSurface, true)
-        paneCornerRadius: Theme.macTahoeActive ? 0 : FilesMetrics.paneRadius
+        paneBackgroundColor: Theme.tahoeActive ? "transparent" : Theme.stylePaneColor
+        paneCornerRadius: Theme.tahoeActive ? 0 : Theme.stylePaneRadius
+        paneBorderWidthOverride: Theme.paperActive && !window.splitView ? 0 : -1
         cutSet: window.cutSet
         onActivateRequested: entry => window.openFlow.activate(entry)
         onOpenRequested: entries => window.openFlow.openEntries(entries)
@@ -448,14 +452,19 @@ FloatingWindow {
             event.accepted = true;
         }
 
-        DWindowHeader {
+        StyleWindowHeader {
             id: header
 
             anchors.top: parent.top
             anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.right: Theme.tahoeActive ? undefined : parent.right
+            width: Theme.tahoeActive ? (sidebarHost.docked ? sidebarHost.dockedWidth : header.controlsEnd + Theme.spacingXS) : parent.width
+            anchors.topMargin: Theme.tahoeActive ? content.y + ((tabRow.visible ? tabRow.height : topbar.height) - height) / 2 : 0
+            z: Theme.tahoeActive ? 3 : 0
             controls: windowControls
-            title: window.title
+            customHeader: Theme.tahoeActive
+            title: Theme.tahoeActive ? "" : window.title
+            showBottomDivider: !Theme.adwaitaActive
             onCloseRequested: window.requestClose()
 
             JobsButton {
@@ -467,27 +476,66 @@ FloatingWindow {
         Rectangle {
             id: content
 
-            anchors.top: header.bottom
+            readonly property real edgeInset: Theme.tahoeActive ? Theme.spacingS : (Theme.adwaitaActive ? 0 : (Theme.paperActive ? Theme.spacingS : FilesMetrics.contentMarginV))
+            readonly property real innerPadH: Theme.tahoeActive ? FilesMetrics.contentMarginH : (Theme.adwaitaActive ? FilesMetrics.contentMarginH : (Theme.paperActive ? Theme.spacingS : 0))
+            readonly property real innerPadV: Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0
+
+            anchors.top: Theme.tahoeActive ? parent.top : header.bottom
+            anchors.topMargin: Theme.tahoeActive ? Theme.spacingS - (tabRow.visible ? 0 : Theme.spacingXS / 2) : (Theme.paperActive ? Theme.spacingS : 0)
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottomMargin: Theme.macTahoeActive ? 0 : FilesMetrics.contentMarginV
-            anchors.leftMargin: Theme.macTahoeActive ? sidebarHost.dockedWidth : Math.max(FilesMetrics.contentMarginH, sidebarHost.dockedWidth)
-            anchors.rightMargin: Theme.macTahoeActive ? 0 : FilesMetrics.contentMarginH
-            color: Theme.macTahoeActive ? Theme.foregroundColor(Theme.cardSurface, true) : "transparent"
+            anchors.bottomMargin: edgeInset
+            anchors.leftMargin: Theme.adwaitaActive ? sidebarHost.dockedWidth : (Theme.tahoeActive ? Math.max(edgeInset, sidebarHost.dockedWidth) : Math.max(edgeInset, sidebarHost.dockedWidth))
+            anchors.rightMargin: edgeInset
+            radius: Theme.tahoeActive ? Theme.stylePaneRadius : (Theme.paperActive ? Theme.stylePaneRadius : 0)
+            color: Theme.tahoeActive || Theme.adwaitaActive ? Theme.stylePaneColor : (Theme.paperActive ? (tabRow.visible ? "transparent" : Theme.stylePaneColor) : "transparent")
+            border.width: Theme.macTahoeSidebarVibrancy || (Theme.paperActive && !tabRow.visible) ? Theme.outlineWidth : 0
+            border.color: Theme.styleBorderColor
+            clip: Theme.tahoeActive
             enabled: !window.preview.open
+
+            // In Paper mode with tabs, draw the crisp notebook sheet below the tab strip so the active tab merges seamlessly.
+            Rectangle {
+                anchors.top: tabRow.bottom
+                anchors.topMargin: -Theme.outlineWidth
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                visible: Theme.paperActive && tabRow.visible
+                color: Theme.stylePaneColor
+                border.width: Theme.outlineWidth
+                border.color: Theme.styleBorderColor
+                bottomLeftRadius: Theme.stylePaneRadius
+                bottomRightRadius: Theme.stylePaneRadius
+                z: 0
+            }
+
+            // Subtle specular top highlight on Tahoe glass content sheet
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: parent.radius
+                anchors.rightMargin: parent.radius
+                height: Theme.outlineWidth
+                visible: Theme.macTahoeSidebarVibrancy
+                color: Theme.styleHighlightBorder
+                z: 2
+            }
 
             TabRow {
                 id: tabRow
 
                 anchors.top: parent.top
-                anchors.topMargin: (Theme.macTahoeActive && visible) ? FilesMetrics.contentMarginV : 0
+                anchors.topMargin: visible ? (Theme.paperActive ? 0 : content.innerPadV) : 0
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
+                anchors.leftMargin: Theme.paperActive ? 0 : content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked ? header.width : 0)
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
+                anchors.rightMargin: Theme.paperActive ? 0 : content.innerPadH
                 visible: window.tabManager.tabs.length > 1
                 height: visible ? implicitHeight : 0
+                z: 1
                 tabs: window.tabManager.tabs.map(state => window.tabManager.tabLabel(state))
                 currentIndex: window.tabManager.currentTab
                 onTabSelected: index => window.tabManager.selectTab(index)
@@ -501,13 +549,18 @@ FloatingWindow {
 
             FilesTopbar {
                 id: topbar
+                folderTitle: window.title
+                showPath: window.toolbarPathVisible
+                onMoveRequested: windowControls.tryStartMove()
+                onMaximizeRequested: windowControls.tryToggleMaximize()
 
                 anchors.top: tabRow.bottom
-                anchors.topMargin: tabRow.visible ? FilesMetrics.contentSpacing : (Theme.macTahoeActive ? FilesMetrics.contentMarginV : 0)
+                anchors.topMargin: tabRow.visible ? (Theme.paperActive ? Theme.spacingS : FilesMetrics.contentSpacing) : content.innerPadV
+                z: 1
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
+                anchors.leftMargin: content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked && !tabRow.visible ? header.width : 0)
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.macTahoeActive ? FilesMetrics.contentMarginH : 0
+                anchors.rightMargin: content.innerPadH
                 splitView: window.splitView
                 backEnabled: window.activePane.canGoBack
                 forwardEnabled: window.activePane.canGoForward
@@ -569,14 +622,27 @@ FloatingWindow {
                 onNewWindowRequested: window.actions.runAction("newWindow")
             }
 
+            Rectangle {
+                anchors.top: topbar.bottom
+                anchors.topMargin: Theme.spacingS
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Theme.dividerWidth
+                visible: Theme.adwaitaActive || Theme.paperActive
+                color: Theme.styleDividerColor
+            }
+
             Item {
                 id: panesRow
 
                 anchors.top: topbar.bottom
-                anchors.topMargin: Theme.macTahoeActive ? FilesMetrics.contentSpacing / 2 : FilesMetrics.contentSpacing
+                anchors.topMargin: Theme.tahoeActive ? FilesMetrics.contentSpacing / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS + Theme.dividerWidth : FilesMetrics.contentSpacing)
                 anchors.bottom: parent.bottom
+                anchors.bottomMargin: Theme.paperActive ? Theme.dividerWidth : 0
                 anchors.left: parent.left
+                anchors.leftMargin: Theme.paperActive ? Theme.dividerWidth : 0
                 anchors.right: parent.right
+                anchors.rightMargin: Theme.paperActive ? Theme.dividerWidth : 0
 
                 readonly property real usableWidth: width - (window.splitView ? FilesMetrics.splitterWidth : 0)
 
@@ -628,7 +694,7 @@ FloatingWindow {
             id: sidebarHost
 
             contentMinWidth: Math.max(FilesMetrics.windowMinWidth, topbar.minimumWidth + FilesMetrics.contentMarginH)
-            anchors.top: header.bottom
+            anchors.top: Theme.tahoeActive ? parent.top : header.bottom
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right

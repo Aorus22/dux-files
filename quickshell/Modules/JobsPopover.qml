@@ -18,15 +18,26 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
 
     background: Item {
+        Rectangle {
+            anchors.fill: parent
+            anchors.leftMargin: Theme.styleShadowOffset
+            anchors.topMargin: Theme.styleShadowOffset
+            anchors.rightMargin: -Theme.styleShadowOffset
+            anchors.bottomMargin: -Theme.styleShadowOffset
+            visible: Theme.paperActive
+            radius: Theme.styleMenuRadius
+            color: Theme.withAlpha(Theme.surfaceText, Theme.isLightMode ? 0.14 : 0.35)
+        }
+
         DC.ElevationShadow {
             anchors.fill: parent
             level: Theme.elevationLevel2
             fallbackOffset: Theme.spacingXS
-            targetRadius: Theme.cornerRadiusL
-            targetColor: Theme.surfaceContainer
-            borderColor: Theme.outlineMedium
-            borderWidth: Theme.layerOutlineWidth
-            shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled
+            targetRadius: Theme.styleMenuRadius
+            targetColor: Theme.stylePopupColor
+            borderColor: Theme.materialActive ? Theme.outlineMedium : Theme.styleBorderColor
+            borderWidth: Theme.materialActive ? Theme.layerOutlineWidth : Theme.outlineWidth
+            shadowEnabled: Theme.elevationEnabled && SettingsData.popoutElevationEnabled && !Theme.paperActive
         }
     }
 
@@ -37,9 +48,9 @@ Popup {
 
             StyledText {
                 text: I18n.tr("File operations", "jobs popover header")
-                color: Theme.primary
+                color: Theme.materialActive ? Theme.primary : Theme.surfaceText
                 font.pixelSize: Theme.fontSizeMedium
-                font.weight: Theme.fontWeightMedium
+                font.weight: Theme.materialActive ? Theme.fontWeightMedium : Font.Bold
             }
 
             Repeater {

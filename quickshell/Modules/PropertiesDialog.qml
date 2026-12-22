@@ -212,29 +212,68 @@ OverlayDialog {
                 }
             }
 
-            Repeater {
-                model: root.basicRows
+            Rectangle {
+                width: basics.width
+                height: basicRowsCol.implicitHeight
+                radius: Theme.styleCardRadius
+                color: Theme.styleBoxedGroups ? Theme.styleCardColor : "transparent"
+                border.width: Theme.styleBoxedGroups ? Theme.outlineWidth : 0
+                border.color: Theme.styleBorderColor
 
-                Row {
-                    required property var modelData
+                Column {
+                    id: basicRowsCol
 
-                    width: basics.width
-                    visible: modelData.value !== ""
-                    spacing: Theme.spacingM
+                    width: parent.width
 
-                    StyledText {
-                        width: FilesMetrics.propertiesLabelWidth
-                        text: modelData.label
-                        color: Theme.surfaceVariantText
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
+                    Repeater {
+                        model: root.basicRows
 
-                    StyledText {
-                        width: parent.width - FilesMetrics.propertiesLabelWidth - Theme.spacingM
-                        text: modelData.value
-                        color: Theme.surfaceText
-                        font.pixelSize: Theme.fontSizeSmall
-                        elide: Text.ElideMiddle
+                        Item {
+                            required property var modelData
+                            required property int index
+
+                            width: basicRowsCol.width
+                            visible: modelData.value !== ""
+                            implicitHeight: visible ? rowContent.implicitHeight + (Theme.styleBoxedGroups ? Theme.spacingS * 2 : 0) : 0
+                            height: implicitHeight
+
+                            Row {
+                                id: rowContent
+
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.leftMargin: Theme.styleBoxedGroups ? Theme.spacingM : 0
+                                anchors.rightMargin: Theme.styleBoxedGroups ? Theme.spacingM : 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Theme.spacingM
+
+                                StyledText {
+                                    width: FilesMetrics.propertiesLabelWidth
+                                    text: modelData.label
+                                    color: Theme.surfaceVariantText
+                                    font.pixelSize: Theme.fontSizeSmall
+                                }
+
+                                StyledText {
+                                    width: parent.width - FilesMetrics.propertiesLabelWidth - Theme.spacingM
+                                    text: modelData.value
+                                    color: Theme.surfaceText
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    elide: Text.ElideMiddle
+                                }
+                            }
+
+                            Rectangle {
+                                visible: Theme.styleBoxedGroups && index < root.basicRows.length - 1
+                                anchors.bottom: parent.bottom
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.leftMargin: Theme.tahoeActive ? Theme.spacingM : Theme.outlineWidth
+                                anchors.rightMargin: Theme.tahoeActive ? Theme.spacingM : Theme.outlineWidth
+                                height: Theme.dividerWidth
+                                color: Theme.styleDividerColor
+                            }
+                        }
                     }
                 }
             }

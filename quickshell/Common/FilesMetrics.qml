@@ -23,7 +23,7 @@ Singleton {
     readonly property real contentMarginV: FileBrowserMetrics.contentMargin
     readonly property real contentMarginH: contentMarginV
     readonly property real contentSpacing: FileBrowserMetrics.contentSpacing
-    readonly property real paneRadius: FileBrowserMetrics.paneRadius
+    readonly property real paneRadius: Theme.stylePaneRadius
     readonly property real paneBodyMargin: FileBrowserMetrics.paneMargin
     readonly property real paneBodyMarginH: FileBrowserMetrics.paneMarginHorizontal
     readonly property real splitterWidth: FileBrowserMetrics.splitterWidth

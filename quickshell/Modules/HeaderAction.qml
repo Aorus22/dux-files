@@ -8,8 +8,8 @@ Item {
     property string label: ""
     property string iconName: ""
     property bool compact: false
-    property color containerColor: Theme.secondaryContainer
-    property color contentColor: Theme.onSecondaryContainer
+    property color containerColor: Theme.materialActive ? Theme.secondaryContainer : Theme.styleControlColor
+    property color contentColor: Theme.materialActive ? Theme.onSecondaryContainer : Theme.surfaceText
 
     signal triggered
 
@@ -23,6 +23,10 @@ Item {
         text: headerAction.label
         iconName: headerAction.iconName
         buttonHeight: Theme.buttonHeightXS
+        shape: Theme.adwaitaActive || Theme.paperActive ? "square" : "round"
+        radius: Theme.tahoeActive ? buttonHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonHeight / 2)
+        border.width: Theme.paperActive ? Theme.outlineWidth : 0
+        border.color: Theme.styleBorderColor
         backgroundColor: headerAction.containerColor
         textColor: headerAction.contentColor
         onClicked: headerAction.triggered()
@@ -33,6 +37,10 @@ Item {
 
         visible: headerAction.compact
         buttonSize: Theme.buttonHeightXS
+        circular: Theme.materialActive || Theme.tahoeActive
+        radius: Theme.tahoeActive ? buttonSize / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonSize / 2)
+        border.width: Theme.paperActive ? Theme.outlineWidth : 0
+        border.color: Theme.styleBorderColor
         iconName: headerAction.iconName
         iconSize: Theme.iconSizeMedium
         iconColor: headerAction.contentColor

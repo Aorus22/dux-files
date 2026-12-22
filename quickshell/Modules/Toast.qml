@@ -21,8 +21,10 @@ Item {
         anchors.bottomMargin: Theme.spacingL + (showing ? 0 : Theme.spacingS)
         height: Theme.fieldHeightLarge
         width: Math.min(parent.width - Theme.spacingL * 2, contentRow.implicitWidth + Theme.spacingL * 2)
-        radius: Theme.cornerRadiusXS
-        color: Theme.inverseSurface
+        radius: Theme.styleToastRadius
+        color: Theme.tahoeActive ? Theme.withAlpha(Theme.inverseSurface, 0.88) : Theme.inverseSurface
+        border.width: Theme.paperActive || Theme.tahoeActive ? Theme.outlineWidth : 0
+        border.color: Theme.paperActive ? Theme.surfaceText : Theme.withAlpha(Theme.inverseOnSurface, 0.16)
         opacity: showing ? 1 : 0
 
         Behavior on opacity {

@@ -23,7 +23,7 @@ Item {
     signal tabMoved(int from, int to)
     signal tabMenuRequested(int index, real pointX, real pointY)
 
-    implicitHeight: FilesMetrics.tabHeight
+    implicitHeight: Theme.paperActive ? FilesMetrics.tabHeight + 2 : FilesMetrics.tabHeight
     LayoutMirroring.enabled: I18n.isRtl
     LayoutMirroring.childrenInherit: true
 
@@ -114,6 +114,22 @@ Item {
 
         interval: 0
         onTriggered: row.reset()
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        visible: Theme.paperActive
+        color: Theme.withAlpha(Theme.surfaceText, Theme.isLightMode ? 0.04 : 0.06)
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 2
+        visible: Theme.tahoeActive
+        radius: height / 2
+        color: Theme.withAlpha(Theme.surfaceText, Theme.isLightMode ? 0.06 : 0.08)
+        border.width: Theme.outlineWidth
+        border.color: Theme.styleDividerColor
     }
 
     DFlickable {
@@ -214,9 +230,12 @@ Item {
         id: addButton
 
         anchors.right: parent.right
+        anchors.rightMargin: Theme.paperActive ? Theme.spacingXS : 0
         anchors.verticalCenter: parent.verticalCenter
         focusPolicy: Qt.TabFocus
         buttonSize: Theme.buttonHeightXS
+        circular: Theme.materialActive || Theme.tahoeActive
+        radius: Theme.tahoeActive ? buttonSize / 2 : (Theme.materialActive ? buttonSize / 2 : Theme.styleControlRadius)
         iconName: "add"
         iconSize: Theme.iconSizeMedium
         iconColor: Theme.onSurfaceVariant
@@ -229,6 +248,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Theme.dividerWidth
-        color: Theme.outlineVariant
+        color: Theme.styleDividerColor
+        z: Theme.paperActive ? 0 : 1
     }
 }

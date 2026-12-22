@@ -52,9 +52,15 @@ Rectangle {
     }
 
     radius: host.paneCornerRadius ?? FilesMetrics.paneRadius
-    color: host.paneBackgroundColor ?? Theme.foregroundColor(Theme.cardSurface, true)
-    border.width: host.showActiveOutline && host.active ? Theme.outlineWidthFocused : 0
-    border.color: Theme.primary
+    color: host.paneBackgroundColor ?? Theme.stylePaneColor
+    border.width: {
+        if (host.paneBorderWidthOverride >= 0)
+            return host.paneBorderWidthOverride;
+        if (host.showActiveOutline && host.active)
+            return Theme.adwaitaActive ? Theme.outlineWidth : Theme.outlineWidthFocused;
+        return 0;
+    }
+    border.color: host.showActiveOutline && host.active ? Theme.primary : Theme.styleBorderColor
 
     SelectionModel {
         id: selectionModel
@@ -105,6 +111,18 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingS
         }
+    }
+
+    Rectangle {
+        anchors.top: heading.bottom
+        anchors.topMargin: Theme.spacingXS
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: FilesMetrics.paneBodyMarginH
+        anchors.rightMargin: FilesMetrics.paneBodyMarginH
+        height: Theme.dividerWidth
+        visible: Theme.adwaitaActive || Theme.paperActive
+        color: Theme.styleDividerColor
     }
 
     Item {

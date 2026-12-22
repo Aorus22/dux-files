@@ -42,7 +42,7 @@ FloatingWindow {
     minimumSize: Qt.size(SettingsMetrics.windowMinWidth, SettingsMetrics.windowMinHeight)
     implicitWidth: screen ? Math.min(SettingsMetrics.windowWidth, screen.width - Theme.spacingXL * 2) : SettingsMetrics.windowWidth
     implicitHeight: screen ? Math.min(SettingsMetrics.windowHeight, screen.height - Theme.spacingXL * 2) : SettingsMetrics.windowHeight
-    color: Theme.windowSurface
+    color: Theme.styleWindowSurface
     surfaceFormat.opaque: false
     visible: false
 
@@ -91,7 +91,7 @@ FloatingWindow {
             anchors.fill: parent
             spacing: 0
 
-            DWindowHeader {
+            StyleWindowHeader {
                 id: header
                 width: parent.width
                 z: 10
@@ -112,6 +112,25 @@ FloatingWindow {
                 width: parent.width
                 height: parent.height - header.height
                 clip: true
+
+                Rectangle {
+                    anchors.fill: sidebar
+                    anchors.margins: Theme.styleSidebarInset
+                    visible: sidebar.visible && !settingsModal.compactSearch && !Theme.materialActive
+                    radius: Theme.styleSidebarRadius
+                    color: Theme.styleSidebarColor
+                    border.width: Theme.tahoeActive ? Theme.outlineWidth : 0
+                    border.color: Theme.styleBorderColor
+
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.right: parent.right
+                        width: Theme.dividerWidth
+                        visible: Theme.adwaitaActive || Theme.paperActive
+                        color: Theme.styleDividerColor
+                    }
+                }
 
                 SettingsSidebar {
                     id: sidebar
@@ -136,13 +155,14 @@ FloatingWindow {
                 FocusScope {
                     id: contentScope
 
-                    readonly property real paneInset: SettingsMetrics.paneMargin
+                    readonly property real paneInset: Theme.adwaitaActive ? 0 : SettingsMetrics.paneMargin
 
                     anchors.left: settingsModal.isCompactMode ? (settingsModal.menuVisible && !settingsModal.compactSearch ? sidebar.right : parent.left) : sidebar.right
                     anchors.right: parent.right
                     anchors.top: settingsModal.compactSearch ? sidebar.bottom : parent.top
+                    anchors.topMargin: Theme.tahoeActive || Theme.paperActive ? Theme.spacingS : 0
                     anchors.bottom: parent.bottom
-                    anchors.leftMargin: settingsModal.isCompactMode ? paneInset : 0
+                    anchors.leftMargin: settingsModal.isCompactMode ? paneInset : (Theme.paperActive ? Theme.spacingS : 0)
                     anchors.rightMargin: paneInset
                     anchors.bottomMargin: paneInset
 
@@ -150,6 +170,8 @@ FloatingWindow {
                         anchors.fill: parent
                         radius: SettingsMetrics.paneRadius
                         color: SettingsMetrics.paneColor
+                        border.width: Theme.tahoeActive || Theme.paperActive ? Theme.outlineWidth : 0
+                        border.color: Theme.styleBorderColor
                     }
 
                     SettingsContent {
