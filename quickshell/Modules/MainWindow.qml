@@ -452,6 +452,61 @@ FloatingWindow {
             event.accepted = true;
         }
 
+        // Tahoe: make the empty space at the top of the sidebar draggable without blocking tahoeNavPill (z: 4)
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            width: sidebarHost.docked ? sidebarHost.dockedWidth : 0
+            height: content.y + (tabRow.visible ? tabRow.height : topbar.height) + content.innerPadV
+            z: 3
+            visible: Theme.tahoeActive && sidebarHost.docked
+            onPressed: windowControls.tryStartMove()
+            onDoubleClicked: windowControls.tryToggleMaximize()
+        }
+
+        Rectangle {
+            id: tahoeNavPill
+
+            visible: Theme.tahoeActive
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spacingS + Theme.spacingXS
+            anchors.topMargin: content.y + ((tabRow.visible ? tabRow.height : topbar.height) - height) / 2
+            z: 4
+            width: tahoeNavRow.implicitWidth + Theme.spacingXS * 2
+            height: FilesMetrics.topbarControlSize + Theme.spacingXS
+            radius: height / 2
+            color: Theme.styleToolbarColor
+            border.width: Theme.outlineWidth
+            border.color: Theme.styleBorderColor
+
+            Row {
+                id: tahoeNavRow
+
+                anchors.centerIn: parent
+                spacing: FilesMetrics.topbarGroupSpacing
+
+                DActionButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    buttonSize: FilesMetrics.topbarControlSize
+                    iconSize: Theme.iconSizeMedium
+                    iconName: "menu"
+                    backgroundColor: "transparent"
+                    tooltipText: I18n.tr("Toggle sidebar", "tooltip on the button showing or hiding the sidebar")
+                    onClicked: sidebarHost.toggle()
+                }
+
+                NavButtonPair {
+                    grouped: true
+                    anchors.verticalCenter: parent.verticalCenter
+                    backEnabled: window.activePane.canGoBack
+                    forwardEnabled: window.activePane.canGoForward
+                    onBackRequested: window.activePane.back()
+                    onForwardRequested: window.activePane.forward()
+                }
+            }
+        }
+
         StyleWindowHeader {
             id: header
 
@@ -530,7 +585,7 @@ FloatingWindow {
                 anchors.top: parent.top
                 anchors.topMargin: visible ? (Theme.paperActive ? 0 : content.innerPadV) : 0
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.paperActive ? 0 : content.innerPadH
+                anchors.leftMargin: Theme.paperActive ? 0 : content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked ? tahoeNavPill.width + Theme.spacingS : 0)
                 anchors.right: parent.right
                 anchors.rightMargin: Theme.paperActive ? 0 : content.innerPadH + (Theme.tahoeActive ? header.width : 0)
                 visible: window.tabManager.tabs.length > 1
@@ -558,7 +613,7 @@ FloatingWindow {
                 anchors.topMargin: tabRow.visible ? (Theme.paperActive ? Theme.spacingS : FilesMetrics.contentSpacing) : content.innerPadV
                 z: 1
                 anchors.left: parent.left
-                anchors.leftMargin: content.innerPadH
+                anchors.leftMargin: content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked && !tabRow.visible ? tahoeNavPill.width + Theme.spacingS : 0)
                 anchors.right: parent.right
                 anchors.rightMargin: content.innerPadH + (Theme.tahoeActive && !tabRow.visible ? header.width : 0)
                 splitView: window.splitView

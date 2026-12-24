@@ -95,7 +95,10 @@ FloatingWindow {
                 id: header
                 width: parent.width
                 z: 10
+                visible: !Theme.tahoeActive
+                height: visible ? implicitHeight : 0
                 controls: windowControls
+                customHeader: true
                 title: I18n.tr("Settings", "settings window header title")
                 onCloseRequested: settingsModal.hide()
 
@@ -169,8 +172,8 @@ FloatingWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: SettingsMetrics.paneRadius
-                        color: SettingsMetrics.paneColor
-                        border.width: Theme.tahoeActive || Theme.paperActive ? Theme.outlineWidth : 0
+                        color: Theme.tahoeActive ? "transparent" : SettingsMetrics.paneColor
+                        border.width: Theme.paperActive ? Theme.outlineWidth : 0
                         border.color: Theme.styleBorderColor
                     }
 
@@ -188,6 +191,72 @@ FloatingWindow {
                 }
             }
         }
+        // Tahoe: floating top-right traffic lights with no reserved title bar strip (matches DMS Settings)
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: tahoeControls.left
+            height: 14
+            z: 1
+            visible: Theme.tahoeActive
+            onPressed: settingsModal.startWindowMove()
+            onDoubleClicked: settingsModal.toggleWindowMaximize()
+        }
+
+        Row {
+            id: tahoeControls
+            visible: Theme.tahoeActive
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.topMargin: 18
+            anchors.rightMargin: 20
+            spacing: 9
+            z: 50
+
+            HoverHandler {
+                id: tahoeControlsHover
+            }
+
+            DActionButton {
+                visible: windowControls.canMinimize
+                buttonSize: 14
+                iconSize: 9
+                backgroundColor: "#febc2e"
+                iconColor: tahoeControlsHover.hovered ? Qt.rgba(0, 0, 0, 0.72) : "transparent"
+                iconName: "minimize"
+                Accessible.name: I18n.tr("Minimize", "window control button")
+                onClicked: windowControls.tryMinimize()
+            }
+
+            DActionButton {
+                visible: windowControls.canMaximize
+                buttonSize: 14
+                iconSize: 9
+                backgroundColor: "#28c840"
+                iconColor: tahoeControlsHover.hovered ? Qt.rgba(0, 0, 0, 0.72) : "transparent"
+                iconName: settingsModal.maximized ? "fullscreen_exit" : "fullscreen"
+                Accessible.name: settingsModal.maximized ? I18n.tr("Restore", "Restore") : I18n.tr("Maximize", "window control button")
+                onClicked: windowControls.tryToggleMaximize()
+            }
+
+            DActionButton {
+                buttonSize: 14
+                iconSize: 9
+                backgroundColor: "#ff5f57"
+                iconColor: tahoeControlsHover.hovered ? Qt.rgba(0, 0, 0, 0.72) : "transparent"
+                iconName: "close"
+                Accessible.name: I18n.tr("Close", "Close")
+                onClicked: settingsModal.hide()
+            }
+        }
+    }
+
+    function startWindowMove() {
+        windowControls.tryStartMove();
+    }
+
+    function toggleWindowMaximize() {
+        windowControls.tryToggleMaximize();
     }
 
     FloatingWindowControls {

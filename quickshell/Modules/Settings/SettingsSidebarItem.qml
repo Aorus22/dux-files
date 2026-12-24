@@ -9,6 +9,7 @@ Rectangle {
     property string title: ""
     property string hint: ""
     property string accent: ""
+    property color tahoeTileColor: "#3b82f6"
     property bool active: false
     property bool highlighted: false
     property bool isFirstInGroup: true
@@ -35,13 +36,13 @@ Rectangle {
     }
 
     readonly property var accentPair: Theme.accent(accent)
-    readonly property color badgeColor: Theme.materialActive ? (accentPair?.container ?? Theme.withAlpha(Theme.primary, Theme.tonalTintAlpha)) : "transparent"
-    readonly property color glyphColor: Theme.tahoeActive ? Theme.primary : (Theme.adwaitaActive || Theme.paperActive ? (active ? Theme.primary : Theme.surfaceText) : (accentPair?.onContainer ?? Theme.primary))
-    readonly property real topRadius: Theme.materialActive ? (isFirstInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius) : (Theme.tahoeActive ? 11 : (Theme.adwaitaActive ? Theme.styleControlRadius : Theme.styleCardRadius))
+    readonly property color badgeColor: Theme.tahoeActive ? tahoeTileColor : (Theme.materialActive ? (accentPair?.container ?? Theme.withAlpha(Theme.primary, Theme.tonalTintAlpha)) : "transparent")
+    readonly property color glyphColor: Theme.tahoeActive ? "#ffffff" : (Theme.adwaitaActive || Theme.paperActive ? (active ? Theme.primary : Theme.surfaceText) : (accentPair?.onContainer ?? Theme.primary))
+    readonly property real topRadius: Theme.materialActive ? (isFirstInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius) : (Theme.tahoeActive ? 9 : (Theme.adwaitaActive ? Theme.styleControlRadius : Theme.styleCardRadius))
     readonly property real bottomRadius: Theme.materialActive ? (isLastInGroup ? Theme.groupedListOuterRadius : Theme.groupedListInnerRadius) : topRadius
 
     width: parent?.width ?? 0
-    height: Math.max(Theme.materialActive ? SettingsMetrics.navItemMinHeight : 44, textColumn.implicitHeight + Theme.spacingS * 2)
+    height: Theme.tahoeActive ? 34 : Math.max(Theme.materialActive ? SettingsMetrics.navItemMinHeight : 44, textColumn.implicitHeight + Theme.spacingS * 2)
     topLeftRadius: topRadius
     topRightRadius: topRadius
     bottomLeftRadius: bottomRadius
@@ -50,7 +51,7 @@ Rectangle {
     border.color: Theme.materialActive ? Theme.outlineMedium : Theme.styleBorderColor
     color: {
         if (active)
-            return SettingsMetrics.selectedRowColor;
+            return Theme.tahoeActive ? Theme.primary : SettingsMetrics.selectedRowColor;
         if (highlighted)
             return Theme.blend(SettingsMetrics.sidebarRowColor, Theme.primary, SettingsMetrics.highlightBlend);
         return SettingsMetrics.sidebarRowColor;
@@ -97,6 +98,7 @@ Rectangle {
 
     DRipple {
         id: ripple
+        visible: !Theme.tahoeActive
         rippleColor: Theme.surfaceText
         topLeftRadius: root.topRadius
         topRightRadius: root.topRadius
@@ -119,11 +121,11 @@ Rectangle {
 
     Rectangle {
         id: iconCircle
-        width: SettingsMetrics.navIconSize
-        height: SettingsMetrics.navIconSize
-        radius: Theme.fullRadius(width, height)
+        width: Theme.tahoeActive ? 22 : SettingsMetrics.navIconSize
+        height: Theme.tahoeActive ? 22 : SettingsMetrics.navIconSize
+        radius: Theme.tahoeActive ? 6 : Theme.fullRadius(width, height)
         anchors.left: parent.left
-        anchors.leftMargin: Theme.spacingL
+        anchors.leftMargin: Theme.tahoeActive ? 8 : Theme.spacingL
         anchors.verticalCenter: parent.verticalCenter
         color: root.badgeColor
 
@@ -139,7 +141,7 @@ Rectangle {
         DIcon {
             anchors.centerIn: parent
             name: root.iconName
-            size: Theme.iconSizeMedium
+            size: Theme.tahoeActive ? 14 : Theme.iconSizeMedium
             color: root.glyphColor
         }
     }
@@ -153,24 +155,24 @@ Rectangle {
         text: root.matchCount
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Theme.fontWeightMedium
-        color: Theme.primary
+        color: Theme.tahoeActive && root.active ? Theme.onPrimary : Theme.primary
     }
 
     Column {
         id: textColumn
         anchors.left: iconCircle.right
-        anchors.leftMargin: Theme.spacingM
+        anchors.leftMargin: Theme.tahoeActive ? 10 : Theme.spacingM
         anchors.right: countBadge.visible ? countBadge.left : parent.right
-        anchors.rightMargin: countBadge.visible ? Theme.spacingM : Theme.spacingL
+        anchors.rightMargin: countBadge.visible ? Theme.spacingM : (Theme.tahoeActive ? 10 : Theme.spacingL)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.spacingXXS
 
         StyledText {
             width: parent.width
             text: root.title
-            font.pixelSize: Theme.fontSizeMedium
-            font.weight: Theme.fontWeightMedium
-            color: Theme.surfaceText
+            font.pixelSize: Theme.tahoeActive ? 13 : Theme.fontSizeMedium
+            font.weight: Theme.tahoeActive ? (root.active ? Font.DemiBold : Font.Medium) : Theme.fontWeightMedium
+            color: Theme.tahoeActive && root.active ? Theme.onPrimary : Theme.surfaceText
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignLeft
         }
@@ -183,7 +185,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
-            visible: root.hint !== ""
+            visible: !Theme.tahoeActive && root.hint !== ""
             horizontalAlignment: Text.AlignLeft
         }
     }

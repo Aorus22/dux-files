@@ -51,6 +51,7 @@ Item {
     readonly property var groups: [[
             {
                 accent: "blue",
+                tileColor: "#3b82f6",
                 index: 0,
                 label: I18n.tr("General", "settings sidebar tab label"),
                 hint: I18n.tr("Views, sorting and defaults", "settings sidebar tab hint"),
@@ -58,6 +59,7 @@ Item {
             },
             {
                 accent: "blue",
+                tileColor: "#a855f7",
                 index: 1,
                 label: I18n.tr("Appearance", "settings sidebar tab label"),
                 hint: I18n.tr("Theme, shape and motion", "settings sidebar tab hint"),
@@ -65,6 +67,7 @@ Item {
             },
             {
                 accent: "blue",
+                tileColor: "#f97316",
                 index: 2,
                 label: I18n.tr("Behaviour", "settings sidebar tab label"),
                 hint: I18n.tr("Terminal, drag and thumbnails", "settings sidebar tab hint"),
@@ -73,6 +76,7 @@ Item {
         ], [
             {
                 accent: "green",
+                tileColor: "#22c55e",
                 index: 3,
                 label: I18n.tr("Devices", "sidebar section listing drives and volumes"),
                 hint: I18n.tr("Drives and mounting", "settings sidebar tab hint"),
@@ -81,6 +85,7 @@ Item {
         ], [
             {
                 accent: "purple",
+                tileColor: "#64748b",
                 index: 4,
                 label: I18n.tr("About", "settings sidebar tab label"),
                 hint: I18n.tr("Version and capabilities", "settings sidebar tab hint"),
@@ -100,8 +105,8 @@ Item {
         Column {
             id: navColumn
             width: parent.width
-            padding: SettingsMetrics.paneMargin
-            spacing: SettingsMetrics.sidebarGroupGap
+            padding: Theme.tahoeActive ? Theme.styleSidebarInset + 10 : SettingsMetrics.paneMargin
+            spacing: Theme.tahoeActive ? 10 : SettingsMetrics.sidebarGroupGap
 
             DSearchField {
                 id: searchField
@@ -114,41 +119,48 @@ Item {
                 onAccepted: root.searchAccepted()
             }
 
-            Repeater {
-                model: root.fieldOnly ? [] : root.groups
+            Column {
+                width: navColumn.width - navColumn.padding * 2
+                visible: !root.fieldOnly
+                spacing: Theme.tahoeActive ? 2 : SettingsMetrics.sidebarGroupGap
 
-                Column {
-                    id: groupColumn
-                    required property var modelData
-                    width: navColumn.width - navColumn.padding * 2
-                    spacing: Theme.materialActive ? Theme.groupedListGap : 2
+                Repeater {
+                    model: root.fieldOnly ? [] : root.groups
 
-                    Repeater {
-                        model: groupColumn.modelData
+                    Column {
+                        id: groupColumn
+                        required property var modelData
+                        width: parent.width
+                        spacing: Theme.materialActive ? Theme.groupedListGap : 2
 
-                        SettingsSidebarItem {
-                            required property var modelData
-                            required property int index
-                            width: groupColumn.width
-                            iconName: modelData.icon
-                            title: modelData.label
-                            hint: modelData.hint
-                            accent: modelData.accent
-                            active: root.currentIndex === modelData.index
-                            highlighted: root.highlightIndex === modelData.index
-                            matchCount: root.matchCounts[modelData.index] ?? -1
-                            isFirstInGroup: index === 0
-                            isLastInGroup: index === groupColumn.modelData.length - 1
-                            onActiveFocusChanged: {
-                                if (activeFocus)
-                                    root.highlightIndex = modelData.index;
-                            }
-                            Keys.onReturnPressed: event => event.accepted = root.selectHighlighted()
-                            Keys.onEnterPressed: event => event.accepted = root.selectHighlighted()
-                            Keys.onSpacePressed: event => event.accepted = root.selectHighlighted()
-                            onClicked: {
-                                root.highlightIndex = -1;
-                                root.tabSelected(modelData.index);
+                        Repeater {
+                            model: groupColumn.modelData
+
+                            SettingsSidebarItem {
+                                required property var modelData
+                                required property int index
+                                width: groupColumn.width
+                                iconName: modelData.icon
+                                title: modelData.label
+                                hint: modelData.hint
+                                accent: modelData.accent
+                                tahoeTileColor: modelData.tileColor ?? "#3b82f6"
+                                active: root.currentIndex === modelData.index
+                                highlighted: root.highlightIndex === modelData.index
+                                matchCount: root.matchCounts[modelData.index] ?? -1
+                                isFirstInGroup: index === 0
+                                isLastInGroup: index === groupColumn.modelData.length - 1
+                                onActiveFocusChanged: {
+                                    if (activeFocus)
+                                        root.highlightIndex = modelData.index;
+                                }
+                                Keys.onReturnPressed: event => event.accepted = root.selectHighlighted()
+                                Keys.onEnterPressed: event => event.accepted = root.selectHighlighted()
+                                Keys.onSpacePressed: event => event.accepted = root.selectHighlighted()
+                                onClicked: {
+                                    root.highlightIndex = -1;
+                                    root.tabSelected(modelData.index);
+                                }
                             }
                         }
                     }

@@ -485,6 +485,16 @@ Item {
         onConfirmed: FolderViews.clear()
     }
 
+    MouseArea {
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: pageHeader.height
+        visible: Theme.tahoeActive
+        onPressed: root.hostWindow?.startWindowMove()
+        onDoubleClicked: root.hostWindow?.toggleWindowMaximize()
+    }
+
     Item {
         id: pageHeader
 
@@ -500,7 +510,8 @@ Item {
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignLeft
             text: root.searching ? I18n.tr("Search results", "settings page header while a search query is typed") : root.pageLabels[root.currentIndex]
-            font.pixelSize: Theme.fontSizeXXLarge
+            font.pixelSize: Theme.tahoeActive ? 20 : (Theme.adwaitaActive ? 24 : (Theme.paperActive ? 22 : Theme.fontSizeXXLarge))
+            font.weight: !Theme.materialActive ? Font.Bold : Theme.fontWeightMedium
             color: Theme.surfaceText
         }
     }

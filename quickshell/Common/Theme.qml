@@ -132,7 +132,7 @@ Singleton {
         case "adwaita":
             return isLightMode ? surfaceContainerLowest : surfaceContainerHigh;
         case "tahoe":
-            return withAlpha(isLightMode ? surfaceContainerLowest : surfaceContainerHigh, isLightMode ? 0.88 : 0.82);
+            return isLightMode ? surfaceContainerLowest : surfaceContainerHigh;
         case "paper":
             return isLightMode ? surfaceContainerLowest : surfaceContainerLow;
         default:

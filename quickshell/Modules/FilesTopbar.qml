@@ -310,13 +310,14 @@ Item {
 
         FlatButton {
             anchors.verticalCenter: parent.verticalCenter
-            visible: topbar.showSidebarToggle
+            visible: !Theme.tahoeActive && topbar.showSidebarToggle
             iconName: "menu"
             tooltipText: I18n.tr("Toggle sidebar", "tooltip on the button showing or hiding the sidebar")
             onClicked: topbar.sidebarToggled()
         }
 
         NavButtonPair {
+            visible: !Theme.tahoeActive
             grouped: Theme.tahoeActive
             anchors.verticalCenter: parent.verticalCenter
             backEnabled: topbar.backEnabled

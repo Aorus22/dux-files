@@ -137,7 +137,7 @@ T.Control {
 
     DRipple {
         id: ripple
-        visible: root.clickable
+        visible: !Theme.tahoeActive && root.clickable
         rippleColor: Theme.surfaceText
         topLeftRadius: root.topRadius
         topRightRadius: root.topRadius
