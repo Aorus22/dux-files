@@ -331,7 +331,7 @@ FloatingWindow {
 
     FloatingWindowControls {
         id: windowControls
-        customHeader: Theme.tahoeActive
+        customHeader: true
 
         targetWindow: window
     }
@@ -456,13 +456,13 @@ FloatingWindow {
             id: header
 
             anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: Theme.tahoeActive ? undefined : parent.right
-            width: Theme.tahoeActive ? (sidebarHost.docked ? sidebarHost.dockedWidth : header.controlsEnd + Theme.spacingXS) : parent.width
+            anchors.left: Theme.tahoeActive ? undefined : parent.left
+            anchors.right: parent.right
+            width: Theme.tahoeActive ? header.controlsWidth : parent.width
             anchors.topMargin: Theme.tahoeActive ? content.y + ((tabRow.visible ? tabRow.height : topbar.height) - height) / 2 : 0
             z: Theme.tahoeActive ? 3 : 0
             controls: windowControls
-            customHeader: Theme.tahoeActive
+            customHeader: true
             title: Theme.tahoeActive ? "" : window.title
             showBottomDivider: !Theme.adwaitaActive
             onCloseRequested: window.requestClose()
@@ -530,9 +530,9 @@ FloatingWindow {
                 anchors.top: parent.top
                 anchors.topMargin: visible ? (Theme.paperActive ? 0 : content.innerPadV) : 0
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.paperActive ? 0 : content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked ? header.width : 0)
+                anchors.leftMargin: Theme.paperActive ? 0 : content.innerPadH
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.paperActive ? 0 : content.innerPadH
+                anchors.rightMargin: Theme.paperActive ? 0 : content.innerPadH + (Theme.tahoeActive ? header.width : 0)
                 visible: window.tabManager.tabs.length > 1
                 height: visible ? implicitHeight : 0
                 z: 1
@@ -558,9 +558,9 @@ FloatingWindow {
                 anchors.topMargin: tabRow.visible ? (Theme.paperActive ? Theme.spacingS : FilesMetrics.contentSpacing) : content.innerPadV
                 z: 1
                 anchors.left: parent.left
-                anchors.leftMargin: content.innerPadH + (Theme.tahoeActive && !sidebarHost.docked && !tabRow.visible ? header.width : 0)
+                anchors.leftMargin: content.innerPadH
                 anchors.right: parent.right
-                anchors.rightMargin: content.innerPadH
+                anchors.rightMargin: content.innerPadH + (Theme.tahoeActive && !tabRow.visible ? header.width : 0)
                 splitView: window.splitView
                 backEnabled: window.activePane.canGoBack
                 forwardEnabled: window.activePane.canGoForward

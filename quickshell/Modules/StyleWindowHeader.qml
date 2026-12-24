@@ -113,53 +113,14 @@ Item {
         onDoubleClicked: root.controls.tryToggleMaximize()
     }
 
-    readonly property real controlsEnd: trafficLights.x + trafficLights.width
-
-    Row {
-        id: trafficLights
-
-        visible: !root.compositorDecorated && root.tahoeHeader
-        anchors.left: parent.left
-        anchors.leftMargin: Theme.spacingM
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 0
-
-        HoverHandler {
-            id: trafficHover
-        }
-
-        TrafficDot {
-            activeColor: "#ff5f57"
-            glyph: "close"
-            revealed: trafficHover.hovered
-            accessibleLabel: I18n.tr("Close", "Close")
-            onTriggered: root.closeRequested()
-        }
-
-        TrafficDot {
-            visible: root.canMin
-            activeColor: "#febc2e"
-            glyph: "remove"
-            revealed: trafficHover.hovered
-            accessibleLabel: I18n.tr("Minimize", "window control button")
-            onTriggered: root.controls.tryMinimize()
-        }
-
-        TrafficDot {
-            visible: root.canMax
-            activeColor: "#28c840"
-            glyph: root.isMax ? "fullscreen_exit" : "add"
-            revealed: trafficHover.hovered
-            accessibleLabel: root.isMax ? I18n.tr("Restore", "Restore") : I18n.tr("Maximize", "window control button")
-            onTriggered: root.controls.tryToggleMaximize()
-        }
-    }
+    readonly property real controlsWidth: rightStrip.implicitWidth + edgeInset * 2
+    readonly property real controlsEnd: controlsWidth
 
     Column {
         id: titleBlock
 
-        visible: !root.compositorDecorated
-        readonly property real leftBound: trafficLights.visible ? trafficLights.x + trafficLights.width + Theme.spacingM : root.edgeInset
+        visible: !root.compositorDecorated && !root.tahoeHeader
+        readonly property real leftBound: root.edgeInset
         readonly property real rightBound: rightStrip.x - Theme.spacingM
         readonly property real symmetricReserve: Math.max(leftBound, parent.width - rightBound)
 
@@ -202,6 +163,45 @@ Item {
 
             anchors.verticalCenter: parent.verticalCenter
             spacing: root.materialHeader ? Theme.windowInset : Theme.spacingS
+        }
+
+        Row {
+            id: trafficLights
+
+            visible: !root.compositorDecorated && root.tahoeHeader
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 0
+
+            HoverHandler {
+                id: trafficHover
+            }
+
+            TrafficDot {
+                visible: root.canMin
+                activeColor: "#febc2e"
+                glyph: "remove"
+                revealed: trafficHover.hovered
+                accessibleLabel: I18n.tr("Minimize", "window control button")
+                onTriggered: root.controls.tryMinimize()
+            }
+
+            TrafficDot {
+                visible: root.canMax
+                activeColor: "#28c840"
+                glyph: root.isMax ? "fullscreen_exit" : "add"
+                revealed: trafficHover.hovered
+                accessibleLabel: root.isMax ? I18n.tr("Restore", "Restore") : I18n.tr("Maximize", "window control button")
+                onTriggered: root.controls.tryToggleMaximize()
+            }
+
+            TrafficDot {
+                enabled: root.closeEnabled
+                activeColor: "#ff5f57"
+                glyph: "close"
+                revealed: trafficHover.hovered
+                accessibleLabel: I18n.tr("Close", "Close")
+                onTriggered: root.closeRequested()
+            }
         }
 
         Row {

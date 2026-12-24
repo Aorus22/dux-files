@@ -192,6 +192,7 @@ FloatingWindow {
 
     FloatingWindowControls {
         id: windowControls
+        customHeader: true
         targetWindow: settingsModal
     }
 
