@@ -87,6 +87,7 @@ FloatingWindow {
 
     readonly property bool compact: width < FilesMetrics.sidebarOverlayBreakpoint
     readonly property bool sidebarDocked: sidebarShown && !compact
+    readonly property bool toolbarPathVisible: Theme.tahoeActive && !pane.virtualActive && !pane.resultsActive
     readonly property bool textEditing: surface.focusItem instanceof TextInput || surface.focusItem instanceof TextEdit
     readonly property bool dialogOpen: overwriteDialog.visible || connectDialog.visible || unlockDialog.visible || conflictDialog.visible || errorDialog.visible || credentialDialog.visible || paneActions.trashDialogOpen
 
@@ -412,23 +413,83 @@ FloatingWindow {
             event.accepted = true;
         }
 
+        // Tahoe: make the empty space at the top of the sidebar draggable without blocking tahoeNavPill (z: 4)
+        MouseArea {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            width: window.sidebarDocked ? sidebarSlot.width : 0
+            height: content.y + topbar.height + content.innerPadV
+            z: 3
+            visible: Theme.tahoeActive && window.sidebarDocked
+            onPressed: windowControls.tryStartMove()
+            onDoubleClicked: windowControls.tryToggleMaximize()
+        }
+
+        Rectangle {
+            id: tahoeNavPill
+
+            visible: Theme.tahoeActive
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spacingS + Theme.spacingXS
+            anchors.topMargin: content.y + (topbar.height - height) / 2
+            z: 4
+            width: tahoeNavRow.implicitWidth + Theme.spacingXS * 2
+            height: FilesMetrics.topbarControlSize + Theme.spacingXS
+            radius: height / 2
+            color: Theme.styleToolbarColor
+            border.width: Theme.outlineWidth
+            border.color: Theme.styleBorderColor
+
+            Row {
+                id: tahoeNavRow
+
+                anchors.centerIn: parent
+                spacing: FilesMetrics.topbarGroupSpacing
+
+                DActionButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: !window.compact
+                    buttonSize: FilesMetrics.topbarControlSize
+                    iconSize: Theme.iconSizeMedium
+                    iconName: "menu"
+                    backgroundColor: "transparent"
+                    tooltipText: I18n.tr("Toggle sidebar", "tooltip on the button showing or hiding the sidebar")
+                    onClicked: window.setSidebarShown(!window.sidebarShown)
+                }
+
+                NavButtonPair {
+                    grouped: true
+                    anchors.verticalCenter: parent.verticalCenter
+                    backEnabled: pane.canGoBack
+                    forwardEnabled: pane.canGoForward
+                    onBackRequested: pane.back()
+                    onForwardRequested: pane.forward()
+                }
+            }
+        }
+
         StyleWindowHeader {
             id: header
 
             anchors.top: parent.top
-            anchors.left: parent.left
+            anchors.left: Theme.tahoeActive ? undefined : parent.left
             anchors.right: parent.right
+            width: Theme.tahoeActive ? header.controlsWidth : parent.width
+            anchors.topMargin: Theme.tahoeActive ? content.y + (topbar.height - height) / 2 : 0
+            z: Theme.tahoeActive ? 3 : 0
             controls: windowControls
-            title: window.title
+            customHeader: true
+            title: Theme.tahoeActive ? "" : window.title
+            showBottomDivider: !Theme.adwaitaActive
             onCloseRequested: window.cancel()
         }
 
         Item {
             id: sidebarSlot
 
-            anchors.top: header.bottom
-            anchors.bottom: footer.top
-            anchors.bottomMargin: FilesMetrics.contentSpacing
+            anchors.top: Theme.tahoeActive ? parent.top : header.bottom
+            anchors.bottom: parent.bottom
             anchors.left: parent.left
             width: window.sidebarDocked ? Math.max(FilesMetrics.sidebarMinWidth, Math.min(CacheData.sidebarWidth, surface.width - Math.max(FilesMetrics.windowMinWidth, topbar.minimumWidth + FilesMetrics.contentMarginH))) : 0
             clip: true
@@ -444,20 +505,18 @@ FloatingWindow {
 
             Rectangle {
                 anchors.fill: parent
-                anchors.margins: Theme.styleSidebarInset
-                anchors.rightMargin: Theme.tahoeActive ? Theme.spacingS : 0
+                anchors.margins: Theme.tahoeActive ? 0 : Theme.styleSidebarInset
+                anchors.rightMargin: 0
                 visible: !Theme.materialActive && parent.width > 0
-                radius: Theme.styleSidebarRadius
+                radius: Theme.tahoeActive ? 0 : Theme.styleSidebarRadius
                 color: Theme.styleSidebarColor
-                border.width: Theme.tahoeActive ? Theme.outlineWidth : 0
-                border.color: Theme.styleBorderColor
 
                 Rectangle {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
                     width: Theme.dividerWidth
-                    visible: Theme.adwaitaActive || Theme.paperActive
+                    visible: !Theme.materialActive
                     color: Theme.styleDividerColor
                 }
             }
@@ -467,7 +526,7 @@ FloatingWindow {
 
                 anchors.fill: parent
                 anchors.margins: Theme.tahoeActive ? Theme.spacingS + Theme.spacingXS : FilesMetrics.sidebarPadding
-                anchors.topMargin: Theme.tahoeActive ? Theme.spacingS + Theme.spacingXS : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0)
+                anchors.topMargin: Theme.tahoeActive ? (window.sidebarDocked ? FilesMetrics.topbarControlSize + Theme.spacingS * 2 + Theme.spacingXS : Theme.spacingS + Theme.spacingXS) : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0)
                 visible: parent.width > 0
                 currentPath: pane.path
                 onNavigateRequested: path => pane.navigate(path)
@@ -481,29 +540,52 @@ FloatingWindow {
         Rectangle {
             id: content
 
-            anchors.top: header.bottom
-            anchors.topMargin: Theme.tahoeActive || Theme.paperActive ? Theme.spacingS : 0
-            anchors.bottom: footer.top
+            readonly property real edgeInset: Theme.tahoeActive ? Theme.spacingS : (Theme.adwaitaActive ? 0 : (Theme.paperActive ? Theme.spacingS : FilesMetrics.contentMarginV))
+            readonly property real innerPadH: Theme.tahoeActive ? FilesMetrics.contentMarginH : (Theme.adwaitaActive ? FilesMetrics.contentMarginH : (Theme.paperActive ? Theme.spacingS : 0))
+            readonly property real innerPadV: Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS : 0
+
+            anchors.top: Theme.tahoeActive ? parent.top : header.bottom
+            anchors.topMargin: Theme.tahoeActive ? Theme.spacingS - Theme.spacingXS / 2 : (Theme.paperActive ? Theme.spacingS : 0)
+            anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottomMargin: FilesMetrics.contentSpacing
-            anchors.leftMargin: Theme.adwaitaActive ? sidebarSlot.width : Math.max(FilesMetrics.contentMarginH, sidebarSlot.width)
-            anchors.rightMargin: Theme.adwaitaActive ? 0 : FilesMetrics.contentMarginH
+            anchors.bottomMargin: edgeInset
+            anchors.leftMargin: Theme.adwaitaActive ? sidebarSlot.width : Math.max(edgeInset, sidebarSlot.width)
+            anchors.rightMargin: edgeInset
             radius: Theme.tahoeActive || Theme.paperActive ? Theme.stylePaneRadius : 0
             color: Theme.tahoeActive || Theme.adwaitaActive || Theme.paperActive ? Theme.stylePaneColor : "transparent"
             border.width: Theme.macTahoeSidebarVibrancy || Theme.paperActive ? Theme.outlineWidth : 0
             border.color: Theme.styleBorderColor
             clip: Theme.tahoeActive
 
+            // Subtle specular top highlight on Tahoe glass content sheet
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: parent.radius
+                anchors.rightMargin: parent.radius
+                height: Theme.outlineWidth
+                visible: Theme.macTahoeSidebarVibrancy
+                color: Theme.styleHighlightBorder
+                z: 2
+            }
+
             FilesTopbar {
                 id: topbar
 
+                folderTitle: window.title
+                showPath: window.toolbarPathVisible
+                onMoveRequested: windowControls.tryStartMove()
+                onMaximizeRequested: windowControls.tryToggleMaximize()
+
                 anchors.top: parent.top
-                anchors.topMargin: Theme.materialActive ? 0 : Theme.spacingS
+                anchors.topMargin: content.innerPadV
                 anchors.left: parent.left
-                anchors.leftMargin: Theme.materialActive ? 0 : FilesMetrics.contentMarginH
+                anchors.leftMargin: content.innerPadH + (Theme.tahoeActive && !window.sidebarDocked ? tahoeNavPill.width + Theme.spacingS : 0)
                 anchors.right: parent.right
-                anchors.rightMargin: Theme.materialActive ? 0 : FilesMetrics.contentMarginH
+                anchors.rightMargin: content.innerPadH + (Theme.tahoeActive ? header.width : 0)
+                z: 1
                 showSidebarToggle: !window.compact
                 showNewFolder: true
                 showSplit: false
@@ -550,17 +632,29 @@ FloatingWindow {
                 onPreviewToggled: window.setPreviewOpen(!window.previewOpen)
             }
 
+            Rectangle {
+                anchors.top: topbar.bottom
+                anchors.topMargin: Theme.spacingS
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Theme.dividerWidth
+                visible: Theme.adwaitaActive || Theme.paperActive
+                color: Theme.styleDividerColor
+            }
+
             FilesPane {
                 id: pane
 
+                pathHost: window.toolbarPathVisible ? topbar.pathSlot : null
                 paneBackgroundColor: Theme.tahoeActive ? "transparent" : Theme.stylePaneColor
                 paneCornerRadius: Theme.tahoeActive ? 0 : Theme.stylePaneRadius
                 paneBorderWidthOverride: Theme.paperActive ? 0 : -1
                 anchors.top: topbar.bottom
-                anchors.bottom: parent.bottom
+                anchors.bottom: footerDivider.top
+                anchors.bottomMargin: Theme.materialActive ? FilesMetrics.contentSpacing : 0
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.topMargin: Theme.tahoeActive ? FilesMetrics.contentSpacing / 2 : FilesMetrics.contentSpacing
+                anchors.topMargin: Theme.tahoeActive ? FilesMetrics.contentSpacing / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.spacingS + Theme.dividerWidth : FilesMetrics.contentSpacing)
                 focus: !window.saving
                 folderViews: false
                 showHidden: window.showHidden
@@ -592,146 +686,158 @@ FloatingWindow {
                         FolderHistory.visit(path);
                 }
             }
-        }
 
-        Column {
-            id: footer
+            Rectangle {
+                id: footerDivider
 
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.leftMargin: FilesMetrics.contentMarginH
-            anchors.rightMargin: FilesMetrics.contentMarginH
-            anchors.bottomMargin: FilesMetrics.contentMarginV
-            spacing: Theme.spacingS
+                anchors.bottom: footer.top
+                anchors.bottomMargin: Theme.spacingS
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Theme.dividerWidth
+                visible: !Theme.materialActive
+                color: Theme.styleDividerColor
+            }
 
-            Flow {
-                width: parent.width
-                spacing: Theme.spacingM
-                visible: window.filters.length > 0 || window.choices.length > 0
+            Column {
+                id: footer
 
-                DDropdown {
-                    id: filterDropdown
+                anchors.bottom: parent.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: Theme.materialActive ? FilesMetrics.contentMarginH : content.innerPadH
+                anchors.rightMargin: Theme.materialActive ? FilesMetrics.contentMarginH : content.innerPadH
+                anchors.bottomMargin: Theme.tahoeActive ? Theme.spacingS : FilesMetrics.contentMarginV
+                spacing: Theme.spacingS
 
-                    visible: window.filters.length > 0
-                    showLabel: false
-                    options: window.filters.map(filter => filter.name)
-                    currentValue: window.filterIndex >= 0 && window.filterIndex < window.filters.length ? window.filters[window.filterIndex].name : ""
-                    onValueChanged: value => {
-                        const index = window.filters.findIndex(filter => filter.name === value);
-                        if (index >= 0)
-                            window.filterIndex = index;
+                Flow {
+                    width: parent.width
+                    spacing: Theme.spacingM
+                    visible: window.filters.length > 0 || window.choices.length > 0
+
+                    DDropdown {
+                        id: filterDropdown
+
+                        visible: window.filters.length > 0
+                        showLabel: false
+                        options: window.filters.map(filter => filter.name)
+                        currentValue: window.filterIndex >= 0 && window.filterIndex < window.filters.length ? window.filters[window.filterIndex].name : ""
+                        onValueChanged: value => {
+                            const index = window.filters.findIndex(filter => filter.name === value);
+                            if (index >= 0)
+                                window.filterIndex = index;
+                        }
                     }
-                }
 
-                Repeater {
-                    model: window.choices
+                    Repeater {
+                        model: window.choices
 
-                    delegate: Row {
-                        id: choiceRow
+                        delegate: Row {
+                            id: choiceRow
 
-                        required property var modelData
+                            required property var modelData
 
-                        readonly property bool isToggle: (modelData.options ?? []).length === 0
-                        readonly property string value: window.choiceValues[modelData.id] ?? ""
+                            readonly property bool isToggle: (modelData.options ?? []).length === 0
+                            readonly property string value: window.choiceValues[modelData.id] ?? ""
 
-                        spacing: Theme.spacingS
+                            spacing: Theme.spacingS
 
-                        StyledText {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: choiceRow.modelData.label
-                            color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeMedium
-                        }
+                            StyledText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: choiceRow.modelData.label
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeMedium
+                            }
 
-                        DToggle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: choiceRow.isToggle
-                            hideText: true
-                            text: choiceRow.modelData.label
-                            checked: choiceRow.value === "true"
-                            onToggled: value => window.setChoice(choiceRow.modelData.id, value ? "true" : "false")
-                        }
+                            DToggle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: choiceRow.isToggle
+                                hideText: true
+                                text: choiceRow.modelData.label
+                                checked: choiceRow.value === "true"
+                                onToggled: value => window.setChoice(choiceRow.modelData.id, value ? "true" : "false")
+                            }
 
-                        DDropdown {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: !choiceRow.isToggle
-                            showLabel: false
-                            options: (choiceRow.modelData.options ?? []).map(option => option.label)
-                            currentValue: (choiceRow.modelData.options ?? []).find(option => option.id === choiceRow.value)?.label ?? ""
-                            onValueChanged: value => {
-                                const option = (choiceRow.modelData.options ?? []).find(option => option.label === value);
-                                if (option)
-                                    window.setChoice(choiceRow.modelData.id, option.id);
+                            DDropdown {
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: !choiceRow.isToggle
+                                showLabel: false
+                                options: (choiceRow.modelData.options ?? []).map(option => option.label)
+                                currentValue: (choiceRow.modelData.options ?? []).find(option => option.id === choiceRow.value)?.label ?? ""
+                                onValueChanged: value => {
+                                    const option = (choiceRow.modelData.options ?? []).find(option => option.label === value);
+                                    if (option)
+                                        window.setChoice(choiceRow.modelData.id, option.id);
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            StyledText {
-                width: parent.width
-                visible: window.savingFiles && window.incomingFiles.length > 0
-                text: I18n.tr("Saving %1 into the chosen folder", "file chooser footer listing the names an app wants to save").arg(window.incomingFiles.join(", "))
-                color: Theme.surfaceVariantText
-                font.pixelSize: Theme.fontSizeSmall
-                elide: Text.ElideMiddle
-            }
-
-            StyledText {
-                width: parent.width
-                visible: window.errorText !== ""
-                text: window.errorText
-                color: Theme.error
-                font.pixelSize: Theme.fontSizeSmall
-                elide: Text.ElideRight
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.buttonHeightS
-
-                DTextField {
-                    id: nameField
-
-                    anchors.left: parent.left
-                    anchors.right: buttons.left
-                    anchors.rightMargin: Theme.spacingM
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: window.saving
-                    controlHeight: Theme.buttonHeightS
-                    cornerRadius: Theme.tahoeActive ? controlHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : Theme.cornerRadiusL)
-                    backgroundColor: Theme.styleFieldColor
-                    normalBorderColor: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
-                    placeholderText: I18n.tr("Enter filename...", "file browser save filename input placeholder")
-                    isError: text.trim() !== "" && !window.canAccept
-                    onAccepted: window.acceptCurrent()
-                    Keys.onEscapePressed: event => {
-                        event.accepted = true;
-                        if (!window.escapeBack())
-                            window.cancel();
-                    }
+                StyledText {
+                    width: parent.width
+                    visible: window.savingFiles && window.incomingFiles.length > 0
+                    text: I18n.tr("Saving %1 into the chosen folder", "file chooser footer listing the names an app wants to save").arg(window.incomingFiles.join(", "))
+                    color: Theme.surfaceVariantText
+                    font.pixelSize: Theme.fontSizeSmall
+                    elide: Text.ElideMiddle
                 }
 
-                Row {
-                    id: buttons
+                StyledText {
+                    width: parent.width
+                    visible: window.errorText !== ""
+                    text: window.errorText
+                    color: Theme.error
+                    font.pixelSize: Theme.fontSizeSmall
+                    elide: Text.ElideRight
+                }
 
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: Theme.spacingS
-                    LayoutMirroring.enabled: I18n.isRtl
+                Item {
+                    width: parent.width
+                    height: Theme.buttonHeightS
 
-                    TextButton {
-                        text: I18n.tr("Cancel", "dialog button to cancel")
-                        onClicked: window.cancel()
+                    DTextField {
+                        id: nameField
+
+                        anchors.left: parent.left
+                        anchors.right: buttons.left
+                        anchors.rightMargin: Theme.spacingM
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: window.saving
+                        controlHeight: Theme.buttonHeightS
+                        cornerRadius: Theme.tahoeActive ? controlHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : Theme.cornerRadiusL)
+                        backgroundColor: Theme.styleFieldColor
+                        normalBorderColor: Theme.materialActive ? Theme.outlineVariant : Theme.styleBorderColor
+                        placeholderText: I18n.tr("Enter filename...", "file browser save filename input placeholder")
+                        isError: text.trim() !== "" && !window.canAccept
+                        onAccepted: window.acceptCurrent()
+                        Keys.onEscapePressed: event => {
+                            event.accepted = true;
+                            if (!window.escapeBack())
+                                window.cancel();
+                        }
                     }
 
-                    DButton {
-                        enabled: window.canAccept
-                        text: window.acceptText
-                        shape: Theme.adwaitaActive || Theme.paperActive ? "square" : "round"
-                        radius: Theme.tahoeActive ? buttonHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonHeight / 2)
-                        onClicked: window.acceptCurrent()
+                    Row {
+                        id: buttons
+
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: Theme.spacingS
+                        LayoutMirroring.enabled: I18n.isRtl
+
+                        TextButton {
+                            text: I18n.tr("Cancel", "dialog button to cancel")
+                            onClicked: window.cancel()
+                        }
+
+                        DButton {
+                            enabled: window.canAccept
+                            text: window.acceptText
+                            shape: Theme.adwaitaActive || Theme.paperActive ? "square" : "round"
+                            radius: Theme.tahoeActive ? buttonHeight / 2 : (Theme.adwaitaActive || Theme.paperActive ? Theme.styleControlRadius : buttonHeight / 2)
+                            onClicked: window.acceptCurrent()
+                        }
                     }
                 }
             }
@@ -843,6 +949,7 @@ FloatingWindow {
 
     FloatingWindowControls {
         id: windowControls
+        customHeader: true
 
         targetWindow: window
     }

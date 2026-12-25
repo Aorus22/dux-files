@@ -38,7 +38,7 @@ Row {
 
     StyledText {
         anchors.verticalCenter: parent.verticalCenter
-        visible: !status.compact && (status.total > 0 || status.hidden > 0)
+        visible: !Theme.tahoeActive && !status.compact && (status.total > 0 || status.hidden > 0)
         text: status.countText
         color: Theme.surfaceVariantText
         font.pixelSize: Theme.fontSizeSmall
